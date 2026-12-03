@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T07:16:43.133250+00:00",
+  "timestamp": "2026-12-03T18:24:59.379908+00:00",
   "mode": "deterministic",
   "model": "FakeLLMProvider",
   "cases_passed": 8,
@@ -9,7 +9,7 @@
   "cross_meeting_leakage_pct": 0.0,
   "abstention_accuracy": 1.0,
   "citation_validity_rate": 1.0,
-  "avg_latency_ms": 16.49,
+  "avg_latency_ms": 15.74,
   "results": [
     {
       "id": "E1",
@@ -26,7 +26,7 @@
       "terms_ok": true,
       "forbidden_ok": true,
       "verified_citations": 4,
-      "total_ms": 17.16
+      "total_ms": 15.16
     },
     {
       "id": "E2",
@@ -43,7 +43,7 @@
       "terms_ok": true,
       "forbidden_ok": true,
       "verified_citations": 4,
-      "total_ms": 12.82
+      "total_ms": 11.2
     },
     {
       "id": "E3",
@@ -60,7 +60,7 @@
       "terms_ok": true,
       "forbidden_ok": true,
       "verified_citations": 4,
-      "total_ms": 11.96
+      "total_ms": 11.93
     },
     {
       "id": "E4",
@@ -77,7 +77,7 @@
       "terms_ok": true,
       "forbidden_ok": true,
       "verified_citations": 5,
-      "total_ms": 25.53
+      "total_ms": 25.0
     },
     {
       "id": "E5",
@@ -94,7 +94,7 @@
       "terms_ok": true,
       "forbidden_ok": true,
       "verified_citations": 3,
-      "total_ms": 20.91
+      "total_ms": 20.4
     },
     {
       "id": "E6",
@@ -111,7 +111,7 @@
       "terms_ok": true,
       "forbidden_ok": true,
       "verified_citations": 6,
-      "total_ms": 22.46
+      "total_ms": 22.06
     },
     {
       "id": "E7",
@@ -128,7 +128,7 @@
       "terms_ok": true,
       "forbidden_ok": true,
       "verified_citations": 0,
-      "total_ms": 10.62
+      "total_ms": 9.83
     },
     {
       "id": "E8",
@@ -144,7 +144,7 @@
       "terms_ok": true,
       "forbidden_ok": true,
       "verified_citations": 4,
-      "total_ms": 10.44
+      "total_ms": 10.35
     }
   ]
 }
