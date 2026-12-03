@@ -1,0 +1,43 @@
+# Meeting: Project Aura — ONCO-204 Architecture & Compliance Review
+# Date: 2026-03-10
+# Sponsor: Veridian Therapeutics (Synthetic Demo Dataset)
+# Participants: Dr. Elena Vance, Marcus Chen, Priya Nair, David Morales
+
+[00:00] Dr. Elena Vance: Welcome back everyone for our March 10 architecture and compliance review on ONCO-204. Let's start with Marcus's Medidata Rave benchmark findings.
+[00:19] Marcus Chen: Thanks, Elena. I ran load tests against the Medidata Rave sandbox yesterday as promised. Real-time HL7 FHIR R4 QuestionnaireResponse ingestion averaged 185 milliseconds p95 latency under simulated clinic peak load, with zero dropped events.
+[00:42] David Morales: 185 milliseconds p95 is much better than I expected. What happens if a hospital Wi-Fi link drops mid-submission or Medidata returns a transient 503?
+[01:00] Marcus Chen: Each submission gets a deterministic UUID idempotency key and exponential retry backoff queue. Compared against the nightly CSV SFTP idea from kickoff, FHIR R4 gives clinicians same-minute visibility for grade-three alerts without brittle flat-file parsing.
+[01:22] Priya Nair: I reviewed the 21 CFR Part 11 checklist I shared on March 6 alongside Marcus's schema. Every QuestionnaireResponse carries an attributable actor ID, UTC timestamp, and SHA-256 payload digest.
+[01:44] Marcus Chen: Because every FHIR R4 payload is signed and recorded in an immutable append-only audit ledger, compliance traceability is actually stronger than nightly CSV drops.
+[02:04] David Morales: Does the FHIR R4 mapper preserve exact PRO-CTCAE item codes and severity grades without lossy conversion?
+[02:20] Marcus Chen: Yes, we map directly onto standard HL7 QuestionnaireResponse item linkIds validated with Pydantic schemas at ingestion, so any schema mismatch fails fast before data touches Medidata Rave.
+[02:42] Dr. Elena Vance: That makes the architectural call straightforward. Are we ready to replace last week's tentative CSV discussion?
+[02:58] Marcus Chen: Yes. Let's record the ratified decision: Project Aura will use real-time HL7 FHIR R4 event ingestion paired with an immutable audit ledger for Medidata Rave sync, formally superseding the tentative nightly CSV SFTP option.
+[03:22] David Morales: Works for Clinical Data Management. I will update the EDC data transfer specification to reflect FHIR R4 only and circulate the revision to site data leads.
+[03:42] Priya Nair: Let's also make sure the EDC specification notes our automated dead-letter alert if an event fails three consecutive retries.
+[04:00] Dr. Elena Vance: Agreed. Now let's review regulatory gates with Priya. Where do we stand on IRB approval and HIPAA documentation?
+[04:18] Priya Nair: Two non-negotiable compliance gates must be cleared before any site enrolls a single patient: formal IRB amendment approval covering electronic PRO-CTCAE collection, and a fully executed HIPAA Business Associate Agreement, or BAA, across our cloud and messaging vendors.
+[04:44] David Morales: Wait—if Madrid or Boston finishes site setup early, could we skip waiting for final IRB amendment sign-off and run a soft pilot launch to stay on schedule?
+[05:02] Priya Nair: Absolutely not. Skipping IRB amendment approval or launching without a signed HIPAA BAA is a hard legal and clinical violation. Both IRB amendment approval and the signed HIPAA BAA are mandatory gates—we will never waive them to launch faster.
+[05:26] Dr. Elena Vance: Fully aligned with Priya. Under no circumstances do we bypass IRB amendment approval or the HIPAA BAA. Patient safety and regulatory integrity come before schedule.
+[05:48] Marcus Chen: Understood. I will wire a site-level feature flag in the clinician portal that remains locked until compliance status shows both IRB approval and BAA verified.
+[06:08] Priya Nair: That technical enforcement gate is super helpful for our inspection readiness binder.
+[06:24] Marcus Chen: On the infrastructure security side, I also implemented KMS encryption at rest for all transcript and questionnaire databases, plus automated log redaction so zero PHI or raw patient text ever hits stdout logs.
+[06:48] David Morales: Does log redaction still preserve request correlation IDs and HTTP latency metrics so engineering can debug slow queries?
+[07:06] Marcus Chen: Yes, structured JSON logs keep request IDs, timing breakdowns, and error codes while stripping all patient payloads, emails, phone numbers, and tokens.
+[07:24] Priya Nair: Good. Make sure our Computer System Validation, or CSV, documentation captures that redaction behavior as an explicit control during IQ/OQ testing.
+[07:46] Dr. Elena Vance: Shifting to patient accessibility: our site coordinators in Madrid and Boston both flagged language needs this week. We must support full English and Spanish localization for all PRO-CTCAE questionnaires and onboarding screens.
+[08:10] David Morales: Spanish localization requires certified medical translation—specifically validated Spanish PRO-CTCAE wording, not generic machine translation—so symptom severity terms stay clinically equivalent.
+[08:32] Priya Nair: Also remember that UI button labels, error banners, and consent prompts must match the translated wording approved by the ethics committee.
+[08:52] Dr. Elena Vance: Agreed. David, can you get certified medical translation vendor quotes and turnaround estimates by Friday, March 13?
+[09:10] David Morales: Yes, I will deliver certified English-to-Spanish medical translation quotes and delivery timelines by March 13.
+[09:30] Marcus Chen: Once David shares the draft Spanish strings, I can wire our i18n toggle and demo a live bilingual UI prototype at next week's March 17 readiness check.
+[09:50] Priya Nair: Remember to include localized Spanish consent and e-signature prompts in that IRB amendment package too, otherwise the Madrid ethics committee will hold review.
+[10:12] David Morales: Good catch, Priya. I will flag consent screens in the translation vendor scope today.
+[10:30] Dr. Elena Vance: How are we handling clinic tablet provisioning versus patients using personal phones across sites?
+[10:48] Marcus Chen: The web companion is responsive across iOS, Android, and clinic iPads, using short-lived QR pairing tokens so coordinators can enroll either device cleanly.
+[11:08] Dr. Elena Vance: What technical risks remain open right now?
+[11:24] Marcus Chen: Two key risks: first, if Spanish translation turnaround slips past late March, bilingual UAT slips too; second, we haven't stress-tested offline resilience inside hospital infusion rooms where cellular and Wi-Fi signals drop.
+[11:48] David Morales: I will ask our Boston and Madrid study coordinators to test Wi-Fi signal strength inside the actual infusion bays ahead of next week's walkthrough.
+[12:08] Priya Nair: Let's also invite Dr. Hannah Lindqvist as Principal Investigator to next week's March 17 prototype walkthrough so she can stress-test the actual clinic workflow before we lock launch dates.
+[12:30] Dr. Elena Vance: Great call. Marcus demos the bilingual prototype on March 17, David delivers translation quotes by March 13, and Priya keeps tracking IRB amendment and BAA signatures. Adjourned!

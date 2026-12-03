@@ -1,0 +1,40 @@
+# Private brief, original assignment attachments & internal swarm runbook
+private_brief/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.sqlite
+*.sqlite3
+*.db
+htmlcov/
+.coverage
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log*
+
+# Runtime uploads & logs
+uploads/
+logs/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.lnk
+.vscode/*
+!.vscode/extensions.json

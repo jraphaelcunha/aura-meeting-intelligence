@@ -1,0 +1,46 @@
+# Meeting: Project Aura — ONCO-204 Pilot Readiness & Go-Live Gate
+# Date: 2026-03-17
+# Sponsor: Veridian Therapeutics (Synthetic Demo Dataset)
+# Participants: Dr. Elena Vance, Marcus Chen, Priya Nair, David Morales, Dr. Hannah Lindqvist
+
+[00:00] Dr. Elena Vance: Good morning everyone. Today is our March 17 pilot readiness review, and we are thrilled to have Dr. Hannah Lindqvist joining us as Principal Investigator to react to Marcus's live bilingual prototype.
+[00:22] Marcus Chen: Welcome, Dr. Lindqvist. Let me jump straight into the working app—no slide deck. Here is the English and Spanish PRO-CTCAE daily check-in flow running live against our FHIR R4 sandbox.
+[00:44] Dr. Hannah Lindqvist: Thank you, Marcus. First impression: the flow is remarkably clean, and having the Spanish toggle built directly into the header will save our clinic coordinators huge onboarding time.
+[01:06] Marcus Chen: Watch what happens when I select severe nausea and submit—the clinician dashboard flags the grade-three alert within two seconds via our FHIR R4 pipeline.
+[01:26] Dr. Hannah Lindqvist: Seeing the alert surface immediately without waiting for overnight batch files is a huge clinical improvement for oncology triage.
+[01:46] Dr. Elena Vance: That is great to hear. Hannah, from an actual oncology clinic perspective, where do you see patients struggling?
+[02:04] Dr. Hannah Lindqvist: Two practical realities immediately stand out. First, many of our older oncology patients deal with peripheral neuropathy and visual fatigue, so those severity radio buttons need larger touch targets—at least 48 pixels with higher contrast.
+[02:30] Marcus Chen: Noted—increasing all patient interactive controls to a minimum 48-pixel hit area with accessible contrast and larger typography is straightforward, and I can ship that right away.
+[02:50] Dr. Elena Vance: What was the second clinic reality you noticed during infusion visits?
+[03:06] Dr. Hannah Lindqvist: Infusion-center Wi-Fi dead zones. When patients sit in the basement infusion bays in Boston or Madrid, mobile connectivity drops completely for twenty minutes at a time. Right now, submitting a form offline shows a network error instead of queuing safely.
+[03:32] David Morales: Good catch. Our site coordinators actually confirmed signal drops in both basement infusion wings yesterday. If a patient loses an entry mid-fatigue, they won't re-enter it later, hurting adherence.
+[03:54] Marcus Chen: Agreed. We need an encrypted local offline symptom cache in the client that queues signed submissions and automatically flushes over FHIR R4 once connectivity returns.
+[04:16] Dr. Hannah Lindqvist: Should the patient see a reassuring status banner when their check-in is saved offline?
+[04:32] Marcus Chen: Yes—a clear indicator saying "Saved securely on device; will sync automatically when online" so patients never worry their report was lost.
+[04:50] Priya Nair: If we store any queued submission locally on a device, it must stay encrypted in volatile or app-scoped storage with automatic purge immediately after confirmed FHIR server receipt, and our CSV validation suite needs to verify that flush behavior.
+[05:16] Marcus Chen: Makes sense. I will purge the local encrypted entry only after receiving an HTTP 201 acknowledgment and SHA-256 receipt from the FHIR endpoint.
+[05:38] Dr. Elena Vance: Let's talk realistically about our launch calendar. At kickoff on March 3, we targeted May 15 across four sites: Boston, Madrid, Toronto, and Chicago.
+[06:00] David Morales: Between certified Spanish translation QA, the offline symptom caching work, and waiting for IRB amendment review cycles across four ethics boards, hitting May 15 across all four sites looks too tight.
+[06:22] Dr. Hannah Lindqvist: From the clinical side, I would much rather start clean at two experienced sites, learn from real patients for two weeks, and then expand safely.
+[06:42] Priya Nair: That also gives Quality enough time to execute full IQ/OQ Computer System Validation and lock down IRB amendment approvals without cutting corners.
+[07:04] Dr. Elena Vance: Which two clinical sites are best prepared to go live first?
+[07:18] David Morales: Boston and Madrid. Both already have lead oncology nurses trained, sandbox network ports whitelisted, and IRB packages queued for review.
+[07:38] Dr. Elena Vance: Then let's make a formal go-live adjustment right now. Decision ratified, superseding our March 3 kickoff plan: pilot launch shifts from May 15 to June 2, 2026, and initial rollout narrows from four sites to two lead sites—Boston and Madrid—before scaling to Toronto and Chicago in wave two.
+[08:08] Marcus Chen: June 2 with Boston and Madrid gives us solid engineering headroom to harden offline caching, 48-pixel accessibility, and bilingual QA without rushing compliance gates.
+[08:30] Dr. Elena Vance: Let's lock down explicit owners and dates for every readiness action item before June 2.
+[08:48] Marcus Chen: I own implementing the encrypted offline symptom queue, automatic post-sync purge, and 48-pixel accessible touch targets, targeted for completion by March 24, 2026.
+[09:12] Priya Nair: I will finalize the Computer System Validation IQ/OQ test protocol covering FHIR R4 audit trails, log redaction, and offline queue purge by March 27, 2026.
+[09:36] Dr. Hannah Lindqvist: On the clinical UAT side, I will recruit six oncology patient advocates across Boston and Madrid to run hands-on usability testing by March 25, 2026.
+[09:58] David Morales: And I will finish provisioning the dedicated Medidata Rave sandbox FHIR credentials and study site mappings by March 20, 2026, so Marcus can test end-to-end sync.
+[10:22] Marcus Chen: Quick check on UAT devices—should we test both bilingual Spanish flows and clinic iPad landscape orientation during Hannah's sessions?
+[10:40] Dr. Hannah Lindqvist: Definitely test both. Having two patient advocates review the Spanish translation alongside older adults testing tablet usability will catch real-world friction early.
+[11:02] David Morales: Should our study coordinators collect structured usability error rates during those sessions so we know whether the 48-pixel targets fully solve tap errors?
+[11:22] Dr. Hannah Lindqvist: Yes, let's track completion time, missed tap rate, and any phrasing confusion on the translated PRO-CTCAE grade descriptors.
+[11:42] Marcus Chen: I will add a lightweight anonymous session-timing benchmark in the UAT build so we get objective completion metrics without logging any participant identity.
+[12:04] Priya Nair: That keeps UAT completely clean under HIPAA while giving us quantitative usability evidence for the CSV summary report.
+[12:24] Dr. Elena Vance: How does the two-site wave-one launch in Boston and Madrid affect our wave-two expansion plan for Toronto and Chicago?
+[12:44] David Morales: Once Boston and Madrid complete two weeks of stable FHIR R4 ingestion and nurse triage telemetry in mid-June, Toronto and Chicago can onboard immediately using the validated playbook.
+[13:06] Priya Nair: Before we close, one critical reminder: even with the new June 2 date, production onboarding remains strictly blocked until both IRB amendment sign-off and signed HIPAA BAAs are verified in the compliance tracker.
+[13:28] David Morales: I will sync weekly with Priya on the Boston and Madrid IRB amendment milestones so we flag any ethics-board questions immediately.
+[13:48] Marcus Chen: And I will circulate the encrypted offline-queue build and updated FHIR R4 end-to-end test dashboard prior to our next readiness sync.
+[14:08] Dr. Elena Vance: Understood and completely supported. Thank you everyone—especially Hannah for the clinic feedback. Let's execute on these March deliverables and reconvene once UAT wraps.

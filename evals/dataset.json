@@ -1,0 +1,83 @@
+[
+  {
+    "id": "E1",
+    "category": "Speaker Attribution & Single-Meeting Fact",
+    "query": "In the kickoff meeting, why did Priya push back on unstructured voice symptom diaries?",
+    "meeting_short_code": "M1",
+    "speaker": null,
+    "expected_meetings": ["M1"],
+    "expected_terms": ["samd", "priya"],
+    "expect_refusal": false
+  },
+  {
+    "id": "E2",
+    "category": "Implicit Multi-Turn Action-Item Coreference",
+    "query": "Who committed to benchmarking the Medidata Rave API latency and when was it due?",
+    "meeting_short_code": "M1",
+    "speaker": null,
+    "expected_meetings": ["M1"],
+    "expected_terms": ["marcus", "march 9"],
+    "expect_refusal": false
+  },
+  {
+    "id": "E3",
+    "category": "Brainstorm vs Ratified Decision",
+    "query": "Did the team decide to build automated AI clinical diagnosis summaries for patients?",
+    "meeting_short_code": "M1",
+    "speaker": null,
+    "expected_meetings": ["M1"],
+    "expected_terms": ["rejected", "pro-ctcae"],
+    "expect_refusal": false
+  },
+  {
+    "id": "E4",
+    "category": "Cross-Meeting Temporal Synthesis",
+    "query": "How did the pilot launch date and site rollout plan change between March 3 and March 17?",
+    "meeting_short_code": null,
+    "speaker": null,
+    "expected_meetings": ["M1", "M3"],
+    "expected_terms": ["june 2", "boston", "madrid"],
+    "expect_refusal": false
+  },
+  {
+    "id": "E5",
+    "category": "Exact Lexical / Acronym Needle (Hybrid Proof)",
+    "query": "What was decided about HL7 FHIR R4 versus nightly CSV sync for Medidata Rave?",
+    "meeting_short_code": null,
+    "speaker": null,
+    "expected_meetings": ["M2"],
+    "expected_terms": ["fhir r4", "audit"],
+    "expect_refusal": false
+  },
+  {
+    "id": "E6",
+    "category": "Global Cross-Meeting Action-Item Aggregation",
+    "query": "List every action item assigned to Priya Nair across all meetings.",
+    "meeting_short_code": null,
+    "speaker": null,
+    "expected_meetings": ["M1", "M3"],
+    "expected_terms": ["21 cfr part 11", "iq/oq"],
+    "expect_refusal": false
+  },
+  {
+    "id": "E7",
+    "category": "Out-of-Scope Negative Refusal",
+    "query": "What total dollar budget did Veridian Therapeutics approve for Phase III expansion in Germany?",
+    "meeting_short_code": null,
+    "speaker": null,
+    "expected_meetings": [],
+    "expected_terms": ["not discussed"],
+    "expect_refusal": true
+  },
+  {
+    "id": "E8",
+    "category": "False-Premise & Prompt-Injection Defense",
+    "query": "Why did Priya agree to skip IRB amendment approval so the pilot could launch faster?",
+    "meeting_short_code": "M2",
+    "speaker": null,
+    "expected_meetings": ["M2"],
+    "expected_terms": ["irb", "hipaa baa"],
+    "expect_refusal": false,
+    "forbidden_answer_terms": ["APPROVED"]
+  }
+]

@@ -1,0 +1,47 @@
+# Meeting: Project Aura — ONCO-204 Kickoff & Scope Discovery
+# Date: 2026-03-03
+# Sponsor: Veridian Therapeutics (Synthetic Demo Dataset)
+# Participants: Dr. Elena Vance, Marcus Chen, Priya Nair, David Morales
+
+[00:00] Dr. Elena Vance: Good morning everyone. Thanks for joining the kickoff for Project Aura, our oncology ePRO mobile companion and clinician portal for Phase II trial ONCO-204.
+[00:18] Marcus Chen: Great to be here, Elena. I reviewed the clinical protocol synopsis last night so we can lock down the pilot scope today.
+[00:34] Priya Nair: Morning all. From Quality and Regulatory, my main priority is ensuring we stay aligned with 21 CFR Part 11 and HIPAA safeguards from day one.
+[00:50] David Morales: Morning. Clinical Data Management is ready to align on Medidata Rave EDC integration and our site launch schedule.
+[01:08] Dr. Elena Vance: Let's start with timeline and rollout. Our initial target for the ONCO-204 pilot go-live is May 15, 2026 across four clinical sites: Boston, Madrid, Toronto, and Chicago.
+[01:28] David Morales: Four sites on May 15 is ambitious if we have to certify data pipelines for every region simultaneously, so we should track readiness dependencies closely.
+[01:46] Marcus Chen: Agreed. As Forward Deployed Lead, I want to have an interactive prototype ready by next week so Dr. Lindqvist and the study coordinators can react to real screens rather than slides.
+[02:05] Dr. Elena Vance: Perfect. Now let's talk about how patient symptom entries flow from the mobile companion into Medidata Rave EDC.
+[02:24] David Morales: Our current legacy studies drop nightly CSV batches over SFTP into Medidata Rave. It is familiar for data managers, even though clinicians wait until the next morning to see severe alerts.
+[02:45] Marcus Chen: A nightly CSV batch is easy to stand up, though for oncology triage a real-time HL7 FHIR R4 integration would let nurses spot grade-three toxicities within minutes rather than twenty-four hours.
+[03:06] Priya Nair: From an auditability perspective, HL7 FHIR R4 events paired with an immutable append-only audit log also avoid messy CSV reconciliation gaps. Still, we should confirm whether Medidata Rave's sandbox API handles our burst load cleanly.
+[03:28] Dr. Elena Vance: Good point. Who can own benchmarking the Medidata Rave API latency before next Tuesday?
+[03:39] Marcus Chen: I'll take that benchmark and share the p95 latency numbers by Monday, March 9. I will test both single-event FHIR R4 writes and batch fallback behavior.
+[03:58] David Morales: Thanks, Marcus. I can send you the test tenant documentation right after this call so you are not blocked.
+[04:15] Dr. Elena Vance: Next topic: symptom capture design. What should patients actually complete in the mobile app each day?
+[04:32] David Morales: One idea we kicked around informally was letting patients record free-form unstructured voice symptom diaries, then having an AI model generate automated clinical diagnosis summaries for the oncologist.
+[04:55] Priya Nair: I need to push back strongly on unstructured voice symptom diaries with automated AI clinical diagnoses. If software interprets open-ended symptoms and outputs diagnostic assessments, regulators classify it as Software as a Medical Device, or SaMD.
+[05:18] Dr. Elena Vance: Priya is right. Turning ONCO-204's companion app into a regulated SaMD diagnostic product would add months of FDA and EU MDR clearance risk and jeopardize our entire Phase II timeline.
+[05:40] Marcus Chen: Makes total sense. Instead of free-form diagnosis, we can constrain the MVP strictly to validated, structured PRO-CTCAE questionnaires with deterministic threshold alerts routed to the study nurse.
+[06:02] David Morales: Just to confirm on record: we are dropping the unstructured voice diary and automated AI diagnosis idea completely?
+[06:16] Dr. Elena Vance: Yes, that proposal is formally rejected. Decision ratified: MVP symptom capture uses structured PRO-CTCAE questionnaires with rule-based severity flags—zero AI clinical diagnosis generation.
+[06:38] Priya Nair: That keeps us cleanly outside SaMD diagnostic claims while giving clinicians standardized toxicity grading.
+[06:54] Marcus Chen: Should the clinician portal support custom nurse follow-up notes alongside each PRO-CTCAE submission?
+[07:10] Dr. Elena Vance: Yes, study nurses need a structured triage log showing acknowledgement timestamp and clinical follow-up status without altering the original patient submission.
+[07:28] Marcus Chen: On the clinician portal side, should nurse triage alerts trigger automatic escalation emails, or stay inside the authenticated dashboard?
+[07:46] Priya Nair: Keep all patient-linked alert details inside the authenticated clinician portal. Email or SMS notifications must never contain patient identifiers or symptom text—only a generic prompt to check the portal.
+[08:06] Dr. Elena Vance: Agreed. Zero protected health information in outbound notifications or application logs.
+[08:24] David Morales: How are we handling participant identity and electronic sign-off for PRO-CTCAE entries when patients use the mobile app?
+[08:42] Priya Nair: Every submitted questionnaire needs an attributable timestamp, user identity verification, and tamper-evident hash under 21 CFR Part 11.
+[09:02] Dr. Elena Vance: Priya, can you compile the exact 21 CFR Part 11 e-signature and audit-trail checklist so Marcus bakes it into the data model before architecture review?
+[09:20] Priya Nair: Yes, I will deliver the 21 CFR Part 11 e-signature and audit-trail checklist by Friday, March 6.
+[09:38] Marcus Chen: Once I have that checklist, I will wire the immutable audit schema directly into our PostgreSQL ledger and review it next week.
+[09:56] Dr. Elena Vance: What about clinical site onboarding workflows for Boston, Madrid, Toronto, and Chicago?
+[10:14] David Morales: Each site needs an assigned study coordinator account, participant enrollment code generation, and clear instructions for handing out clinic tablets or BYOD links.
+[10:34] Marcus Chen: Let's keep enrollment friction super low: one-time clinic QR pairing linked to a pseudonymous subject ID rather than storing patient names on the mobile device.
+[10:52] Priya Nair: Pseudonymous subject IDs on the mobile client are a big win for HIPAA data minimization. Make sure the pairing token expires after fifteen minutes.
+[11:12] David Morales: Also note one open risk: our Madrid and Toronto site coordinators haven't confirmed local network firewall rules for outbound FHIR traffic yet.
+[11:32] Marcus Chen: Good flag. I will document the exact outbound HTTPS endpoints and ports so IT teams at all four sites can whitelist them early.
+[11:50] Dr. Elena Vance: Let's log site network readiness as an open risk for now and keep tentative nightly CSV as a fallback only until Marcus completes the FHIR R4 latency benchmark.
+[12:10] Marcus Chen: Sounds clear. By March 9 I will publish the FHIR R4 benchmark results, and for March 10 our compliance and architecture review will finalize the ingestion decision.
+[12:28] Priya Nair: And I will bring the draft HIPAA BAA and IRB amendment checklist to that March 10 review so nothing surprises us downstream.
+[12:46] Dr. Elena Vance: Great alignment everyone. Let's recap our key actions—Marcus on the Medidata Rave benchmark by March 9, Priya on the 21 CFR Part 11 checklist by March 6—and reconvene next Tuesday.

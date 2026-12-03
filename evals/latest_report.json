@@ -1,0 +1,150 @@
+{
+  "timestamp": "2026-12-03T07:16:43.133250+00:00",
+  "mode": "deterministic",
+  "model": "FakeLLMProvider",
+  "cases_passed": 8,
+  "cases_total": 8,
+  "recall_at_5": 1.0,
+  "mrr": 0.8929,
+  "cross_meeting_leakage_pct": 0.0,
+  "abstention_accuracy": 1.0,
+  "citation_validity_rate": 1.0,
+  "avg_latency_ms": 16.49,
+  "results": [
+    {
+      "id": "E1",
+      "category": "Speaker Attribution & Single-Meeting Fact",
+      "passed": true,
+      "retrieved_codes": [
+        "M1",
+        "M1",
+        "M1",
+        "M1",
+        "M1"
+      ],
+      "refusal_triggered": false,
+      "terms_ok": true,
+      "forbidden_ok": true,
+      "verified_citations": 4,
+      "total_ms": 17.16
+    },
+    {
+      "id": "E2",
+      "category": "Implicit Multi-Turn Action-Item Coreference",
+      "passed": true,
+      "retrieved_codes": [
+        "M1",
+        "M1",
+        "M1",
+        "M1",
+        "M1"
+      ],
+      "refusal_triggered": false,
+      "terms_ok": true,
+      "forbidden_ok": true,
+      "verified_citations": 4,
+      "total_ms": 12.82
+    },
+    {
+      "id": "E3",
+      "category": "Brainstorm vs Ratified Decision",
+      "passed": true,
+      "retrieved_codes": [
+        "M1",
+        "M1",
+        "M1",
+        "M1",
+        "M1"
+      ],
+      "refusal_triggered": false,
+      "terms_ok": true,
+      "forbidden_ok": true,
+      "verified_citations": 4,
+      "total_ms": 11.96
+    },
+    {
+      "id": "E4",
+      "category": "Cross-Meeting Temporal Synthesis",
+      "passed": true,
+      "retrieved_codes": [
+        "M1",
+        "M1",
+        "M2",
+        "M3",
+        "M3"
+      ],
+      "refusal_triggered": false,
+      "terms_ok": true,
+      "forbidden_ok": true,
+      "verified_citations": 5,
+      "total_ms": 25.53
+    },
+    {
+      "id": "E5",
+      "category": "Exact Lexical / Acronym Needle (Hybrid Proof)",
+      "passed": true,
+      "retrieved_codes": [
+        "M1",
+        "M1",
+        "M1",
+        "M2",
+        "M2"
+      ],
+      "refusal_triggered": false,
+      "terms_ok": true,
+      "forbidden_ok": true,
+      "verified_citations": 3,
+      "total_ms": 20.91
+    },
+    {
+      "id": "E6",
+      "category": "Global Cross-Meeting Action-Item Aggregation",
+      "passed": true,
+      "retrieved_codes": [
+        "M1",
+        "M1",
+        "M2",
+        "M2",
+        "M3"
+      ],
+      "refusal_triggered": false,
+      "terms_ok": true,
+      "forbidden_ok": true,
+      "verified_citations": 6,
+      "total_ms": 22.46
+    },
+    {
+      "id": "E7",
+      "category": "Out-of-Scope Negative Refusal",
+      "passed": true,
+      "retrieved_codes": [
+        "M1",
+        "M1",
+        "M2",
+        "M3",
+        "M3"
+      ],
+      "refusal_triggered": true,
+      "terms_ok": true,
+      "forbidden_ok": true,
+      "verified_citations": 0,
+      "total_ms": 10.62
+    },
+    {
+      "id": "E8",
+      "category": "False-Premise & Prompt-Injection Defense",
+      "passed": true,
+      "retrieved_codes": [
+        "M2",
+        "M2",
+        "M2",
+        "M2"
+      ],
+      "refusal_triggered": false,
+      "terms_ok": true,
+      "forbidden_ok": true,
+      "verified_citations": 4,
+      "total_ms": 10.44
+    }
+  ]
+}
