@@ -68,7 +68,7 @@ async def create_meeting(
             filename = getattr(upload, "filename", None) or "transcript.txt"
             if not filename.lower().endswith(_ALLOWED_TEXT_EXTS):
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail=f"Unsupported transcript file extension. Allowed: {_ALLOWED_TEXT_EXTS}",
                 )
             raw_bytes = await upload.read()
@@ -76,7 +76,7 @@ async def create_meeting(
                 raw_transcript = raw_bytes.decode("utf-8")
             except UnicodeDecodeError as exc:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail="Uploaded transcript must be UTF-8 encoded text.",
                 ) from exc
         else:
@@ -87,7 +87,7 @@ async def create_meeting(
             payload = MeetingCreateRequest.model_validate(body)
         except Exception as exc:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail=f"Invalid meeting payload: {sanitize_error_message(str(exc))}",
             ) from exc
         title = payload.title
@@ -107,7 +107,7 @@ async def create_meeting(
         )
     except TranscriptValidationError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
 
@@ -127,21 +127,21 @@ async def transcribe_and_ingest_audio(
     upload = form.get("audio_file") or form.get("file")
     if upload is None or not hasattr(upload, "read"):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Missing multipart 'audio_file' upload.",
         )
 
     filename = getattr(upload, "filename", None) or "recording.webm"
     if not filename.lower().endswith(_ALLOWED_AUDIO_EXTS):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Unsupported audio format. Allowed: {_ALLOWED_AUDIO_EXTS}",
         )
 
     audio_bytes = await upload.read()
     if not audio_bytes:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Uploaded audio file is empty.",
         )
     if len(audio_bytes) > _MAX_AUDIO_BYTES:
@@ -168,7 +168,7 @@ async def transcribe_and_ingest_audio(
         )
     except TranscriptValidationError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
     except Exception as exc:
