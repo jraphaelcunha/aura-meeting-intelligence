@@ -187,14 +187,14 @@ export function UploadModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[1px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-md p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upload-modal-title"
     >
-      <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+      <div className="w-full max-w-xl rounded-2xl glass-panel ring-1 ring-white/60 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/70 bg-white/45 backdrop-blur-sm">
           <div>
             <h2
               id="upload-modal-title"
@@ -202,7 +202,7 @@ export function UploadModal({
             >
               Ingest Meeting Transcript or Audio
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Normalizes speaker turns, scans PII/PHI, extracts artifacts, and
               indexes hybrid vectors.
             </p>
@@ -211,7 +211,7 @@ export function UploadModal({
             type="button"
             onClick={resetAndClose}
             disabled={isSubmitting}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-white/70 transition-colors"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -219,7 +219,7 @@ export function UploadModal({
         </div>
 
         {/* Dual Tabs */}
-        <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50/40">
+        <div className="grid grid-cols-2 border-b border-slate-200/70 bg-white/30">
           <button
             type="button"
             onClick={() => {
@@ -228,8 +228,8 @@ export function UploadModal({
             }}
             className={`flex items-center justify-center gap-2 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
               activeTab === "transcript"
-                ? "border-teal-600 text-teal-700 bg-white"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "border-teal-600 text-teal-800 bg-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/40"
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -243,8 +243,8 @@ export function UploadModal({
             }}
             className={`flex items-center justify-center gap-2 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
               activeTab === "audio"
-                ? "border-teal-600 text-teal-700 bg-white"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "border-teal-600 text-teal-800 bg-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/40"
             }`}
           >
             <Mic className="w-4 h-4" />
@@ -254,7 +254,7 @@ export function UploadModal({
 
         <div className="p-5 space-y-4 max-h-[78vh] overflow-y-auto clinical-scroll">
           {errorMsg && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200/80 bg-rose-50/85 backdrop-blur-sm p-3 text-xs text-rose-900 shadow-sm">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
                 <div className="font-semibold">Validation or Ingestion Error</div>
@@ -274,7 +274,7 @@ export function UploadModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., ONCO-204 Weekly Site Readiness"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                className="w-full rounded-lg border border-slate-200/90 bg-white/75 backdrop-blur-sm px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] focus:bg-white/95 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
               />
             </div>
             <div>
@@ -285,20 +285,20 @@ export function UploadModal({
                 type="date"
                 value={meetingDate}
                 onChange={(e) => setMeetingDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                className="w-full rounded-lg border border-slate-200/90 bg-white/75 backdrop-blur-sm px-3 py-2 text-xs text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] focus:bg-white/95 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
               />
             </div>
           </div>
 
           {activeTab === "transcript" ? (
             <form onSubmit={handleTranscriptSubmit} className="space-y-4">
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
+              <div className="inline-flex rounded-lg border border-white/80 bg-slate-100/70 backdrop-blur-sm p-0.5 text-xs shadow-inner">
                 <button
                   type="button"
                   onClick={() => setTranscriptMode("file")}
                   className={`px-3 py-1 rounded-md font-medium transition-colors ${
                     transcriptMode === "file"
-                      ? "bg-white text-slate-900 shadow-sm"
+                      ? "bg-white/90 text-slate-900 shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -309,7 +309,7 @@ export function UploadModal({
                   onClick={() => setTranscriptMode("paste")}
                   className={`px-3 py-1 rounded-md font-medium transition-colors ${
                     transcriptMode === "paste"
-                      ? "bg-white text-slate-900 shadow-sm"
+                      ? "bg-white/90 text-slate-900 shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -318,7 +318,7 @@ export function UploadModal({
               </div>
 
               {transcriptMode === "file" ? (
-                <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 hover:bg-slate-50 hover:border-teal-400 px-4 py-7 cursor-pointer transition-colors">
+                <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300/80 bg-white/50 backdrop-blur-sm hover:bg-white/75 hover:border-teal-400/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] px-4 py-7 cursor-pointer transition-colors">
                   <Upload className="w-6 h-6 text-teal-600 mb-2" />
                   <span className="text-xs font-semibold text-slate-800">
                     {transcriptFile
@@ -357,7 +357,7 @@ export function UploadModal({
                     value={rawTranscript}
                     onChange={(e) => setRawTranscript(e.target.value)}
                     placeholder={`[00:05] Dr. Elena Vance: Welcome everyone to the ONCO-204 sync.\n[00:24] Marcus Chen: FHIR R4 ingestion latency is 180ms p95.`}
-                    className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                    className="w-full rounded-xl border border-slate-200/90 bg-white/75 backdrop-blur-sm p-3 font-mono text-xs text-slate-900 placeholder:text-slate-400 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] focus:bg-white/95 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                   />
                 </div>
               )}
@@ -367,14 +367,14 @@ export function UploadModal({
                   type="button"
                   onClick={resetAndClose}
                   disabled={isSubmitting}
-                  className="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="px-3.5 py-2 rounded-lg border border-slate-200/90 bg-white/75 backdrop-blur-sm text-xs font-medium text-slate-700 hover:bg-white/95 shadow-sm transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-600 text-white text-xs font-medium hover:bg-teal-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-600 text-white text-xs font-medium hover:bg-teal-700 shadow-sm shadow-teal-900/10 disabled:opacity-50 transition-colors"
                 >
                   {isSubmitting ? (
                     <>
@@ -405,17 +405,17 @@ export function UploadModal({
               />
 
               <div className="relative flex items-center py-1">
-                <div className="flex-grow border-t border-slate-200" />
-                <span className="mx-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="flex-grow border-t border-slate-200/80" />
+                <span className="mx-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   Or Upload Audio File
                 </span>
-                <div className="flex-grow border-t border-slate-200" />
+                <div className="flex-grow border-t border-slate-200/80" />
               </div>
 
               <form onSubmit={handleAudioFileSubmit} className="space-y-3">
-                <label className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 hover:bg-slate-50 hover:border-teal-400 px-4 py-4 cursor-pointer transition-colors">
+                <label className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300/80 bg-white/50 backdrop-blur-sm hover:bg-white/75 hover:border-teal-400/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] px-4 py-4 cursor-pointer transition-colors">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2 rounded-lg bg-teal-50 border border-teal-200 text-teal-700 shrink-0">
+                    <div className="p-2 rounded-lg bg-teal-50/90 border border-teal-200/80 text-teal-700 shrink-0 shadow-xs">
                       <FileAudio className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
@@ -424,12 +424,12 @@ export function UploadModal({
                           ? audioFile.name
                           : "Choose .mp3, .wav, .m4a, or .webm file"}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-slate-600">
                         Max 25 MB • Diarized via Deepgram Nova-3 / Gemini Audio
                       </div>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-md border border-slate-300 bg-white text-[11px] font-medium text-slate-700 shrink-0">
+                  <span className="px-2.5 py-1 rounded-md border border-slate-200/90 bg-white/85 text-[11px] font-medium text-slate-700 shadow-sm shrink-0">
                     Browse
                   </span>
                   <input
@@ -451,14 +451,14 @@ export function UploadModal({
                     type="button"
                     onClick={resetAndClose}
                     disabled={isSubmitting}
-                    className="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="px-3.5 py-2 rounded-lg border border-slate-200/90 bg-white/75 backdrop-blur-sm text-xs font-medium text-slate-700 hover:bg-white/95 shadow-sm transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting || !audioFile}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-600 text-white text-xs font-medium hover:bg-teal-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-600 text-white text-xs font-medium hover:bg-teal-700 shadow-sm shadow-teal-900/10 disabled:opacity-50 transition-colors"
                   >
                     {isSubmitting ? (
                       <>
