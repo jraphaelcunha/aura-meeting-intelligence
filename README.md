@@ -76,6 +76,9 @@ npm ci
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000 npm run dev
 ```
 
+In Windows PowerShell, replace the inline environment assignment above with
+`$env:NEXT_PUBLIC_API_URL="http://127.0.0.1:8000"` on its own line, then run `npm run dev`.
+
 Open **`http://localhost:3000`** (API docs at `http://127.0.0.1:8000/docs`).
 
 ---
@@ -167,8 +170,7 @@ PYTHONPATH=backend python -m evals.runner --strict
 PYTHONPATH=backend python -m evals.runner --live --strict
 
 # 5. Live PostgreSQL + pgvector integration test (requires Docker Postgres running)
-cd backend
-pytest tests -m "live_pg" -v
+(cd backend && pytest tests -m "live_pg" -v)
 
 # 6. Frontend clean install, typecheck, and production build
 cd frontend
@@ -178,6 +180,12 @@ npm run build
 ```
 
 ---
+
+### What was verified on this delivery
+
+- GitHub Actions: backend lint and offline tests, deterministic RAG evaluation, frontend install/typecheck/build, and Docker Compose **image build**.
+- Local delivery checks: browser smoke with SQLite and simulated providers (upload, citations, trace, abstention); a separate Gemini run reported 8/8 cases using SQLite. The checked-in eval report is the deterministic run. Chunk leakage is a retrieval metric; the additional scope regression tests inspect the assembled prompt.
+- Not verified in this delivery: running the Compose stack with PostgreSQL/pgvector end to end, or rerunning live Deepgram. The demo is not an authorization or compliance boundary.
 
 ## Productionization Plan (Hyperscaler Blueprint)
 
@@ -203,7 +211,10 @@ Detailed in [docs/ARCHITECTURE.md (Section 6)](docs/ARCHITECTURE.md#6-hyperscale
 - **Repository workflows & specs:** Development followed the spec-driven contracts in [AGENTS.md](AGENTS.md), [docs/SPEC.md](docs/SPEC.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTS.md](docs/TESTS.md), and [docs/ai-workflows/](docs/ai-workflows/).
 - **Audit-driven hardening (this PR):** An audit of commit `be356fd` identified a scope-isolation defect in `qa_service.py` (`structured_aggregation` loading global artifacts even when `meeting_id`/`speaker` was set) and unpinned Python 3.12 dependency ranges. Both were fixed with synthetic regression tests (`backend/tests/test_scope_isolation.py`), frontend/backend history isolation, pinned compatible dependency bounds, and real headless-browser smoke screenshots.
 
-### Author's Personal Reflection *(Author to Complete Before Final Submission)*
-> **[TODO — João to add in first person before submitting]:**
-> - Which architecture/product trade-offs you personally prioritized or rejected during this assignment.
-> - Where AI-assisted generation helped most, where you caught or overrode mistakes, and what you would design differently with more time.
+### Author's Personal Reflection
+
+For this submission, I prioritized a demo that a reviewer can run without credentials over a hosted deployment. I kept the demo and live-provider paths separate: the first makes the workflow easy to inspect, and the second is needed to evaluate how a real model answers on new transcripts.
+
+I used Antigravity and Codex to implement, review, and test the application. I asked for the delivery fixes on a separate branch so the original work stayed intact, and asked for evidence I could review: a specific commit, test results, and screenshots. One lesson from the audit was that checking only the retrieved chunks missed another source of context: structured decisions and action items could still come from outside the selected meeting. The regression tests now inspect what reaches the model as well as what appears in the API.
+
+With more time, I would run the same cases against PostgreSQL in CI, move conversation history to the server, and grade whether each citation supports its claim, not just whether its timestamp and speaker exist.
