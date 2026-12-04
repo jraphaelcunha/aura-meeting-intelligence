@@ -31,6 +31,7 @@ _PII_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
 
 _SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"AIza[0-9A-Za-z\-_]{20,}"), "[REDACTED_GEMINI_KEY]"),
+    (re.compile(r"\bAQ\.[0-9A-Za-z\-_.]{20,}"), "[REDACTED_API_KEY]"),
     (re.compile(r"\bsk-[0-9A-Za-z\-_]{16,}"), "[REDACTED_SECRET_KEY]"),
     (re.compile(r"(?i)\b(Bearer|Token)\s+[0-9A-Za-z\-_.=+/]{8,}"), r"\1 [REDACTED_TOKEN]"),
     (
@@ -59,11 +60,14 @@ def scan_pii_warnings(text: str) -> list[PiiWarning]:
     return warnings
 
 
-def sanitize_error_message(message: str) -> str:
+def sanitize_error_message(message: str, api_key: str = "") -> str:
     """Mask API keys, auth tokens, and password values from exception or log strings."""
     if not message:
         return ""
     sanitized = message
+    cleaned_key = api_key.strip()
+    if cleaned_key:
+        sanitized = sanitized.replace(cleaned_key, "[REDACTED_API_KEY]")
     for pattern, replacement in _SECRET_PATTERNS:
         sanitized = pattern.sub(replacement, sanitized)
     return sanitized

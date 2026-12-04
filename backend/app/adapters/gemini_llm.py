@@ -1,9 +1,10 @@
 """Gemini streaming & structured JSON LLM adapter with transient retry hygiene."""
 
 import asyncio
+import inspect
 import json
 from collections.abc import AsyncIterator
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from google import genai
 from google.genai import types
@@ -27,9 +28,48 @@ def _estimate_cost_usd(prompt_tokens: int, completion_tokens: int) -> float:
     )
 
 
-def _is_transient_error(exc: Exception) -> bool:
+_TRANSIENT_MARKERS: tuple[str, ...] = (
+    "429",
+    "500",
+    "502",
+    "503",
+    "504",
+    "unavailable",
+    "high demand",
+    "overloaded",
+    "rate",
+    "timeout",
+    "resource_exhausted",
+    "deadline_exceeded",
+)
+
+
+def is_transient_error(exc: Exception) -> bool:
+    """Return True if a Gemini SDK exception represents a transient/retryable error."""
+    code = getattr(exc, "code", None)
+    if isinstance(code, int) and code in {429, 500, 502, 503, 504}:
+        return True
     msg = str(exc).lower()
-    return any(code in msg for code in ("429", "503", "504", "unavailable", "rate", "timeout"))
+    return any(marker in msg for marker in _TRANSIENT_MARKERS)
+
+
+async def _close_stream_quietly(stream_obj: Any) -> None:
+    """Close an async/sync Gemini stream iterator without raising on cleanup."""
+    aclose = getattr(stream_obj, "aclose", None)
+    if callable(aclose):
+        try:
+            res = aclose()
+            if inspect.isawaitable(res):
+                await res
+        except Exception:
+            pass
+        return
+    close = getattr(stream_obj, "close", None)
+    if callable(close):
+        try:
+            close()
+        except Exception:
+            pass
 
 
 class GeminiLLMProvider:
@@ -38,7 +78,8 @@ class GeminiLLMProvider:
     def __init__(self, *, api_key: str, model: str) -> None:
         if not api_key.strip():
             raise ValueError("GEMINI_API_KEY is required when LLM_PROVIDER=gemini.")
-        self._client = genai.Client(api_key=api_key.strip())
+        self._api_key = api_key.strip()
+        self._client = genai.Client(api_key=self._api_key)
         self._model = model.strip()
         self._last_usage = LLMUsage()
 
@@ -51,6 +92,7 @@ class GeminiLLMProvider:
         last_exc: Exception | None = None
 
         for attempt in range(3):
+            stream: Any = None
             try:
                 stream = await self._client.aio.models.generate_content_stream(
                     model=self._model,
@@ -81,13 +123,16 @@ class GeminiLLMProvider:
                 return
             except Exception as exc:
                 last_exc = exc
-                if attempt < 2 and _is_transient_error(exc):
+                if attempt < 2 and is_transient_error(exc):
                     await asyncio.sleep(0.8 * (2**attempt))
                     continue
-                raise RuntimeError(sanitize_error_message(str(exc))) from exc
+                raise RuntimeError(sanitize_error_message(str(exc), self._api_key)) from exc
+            finally:
+                if stream is not None:
+                    await _close_stream_quietly(stream)
 
         if last_exc is not None:
-            raise RuntimeError(sanitize_error_message(str(last_exc))) from last_exc
+            raise RuntimeError(sanitize_error_message(str(last_exc), self._api_key)) from last_exc
 
     async def generate_json(
         self, system_prompt: str, user_prompt: str, schema: type[SchemaT]
@@ -120,9 +165,9 @@ class GeminiLLMProvider:
                 return schema.model_validate(json.loads(raw_text))
             except Exception as exc:
                 last_exc = exc
-                if attempt < 2 and _is_transient_error(exc):
+                if attempt < 2 and is_transient_error(exc):
                     await asyncio.sleep(0.8 * (2**attempt))
                     continue
-                raise RuntimeError(sanitize_error_message(str(exc))) from exc
+                raise RuntimeError(sanitize_error_message(str(exc), self._api_key)) from exc
 
-        raise RuntimeError(sanitize_error_message(str(last_exc)))
+        raise RuntimeError(sanitize_error_message(str(last_exc), self._api_key))

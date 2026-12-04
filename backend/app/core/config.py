@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     deepgram_api_key: str = ""
     deepgram_model: str = "nova-3"
     deepgram_language: str = "multi"
+    deepgram_keyterms: str = ""
 
     database_url: str = (
         "postgresql+psycopg://meeting_intel:meeting_intel_dev@postgres:5432/meeting_intel"

@@ -32,6 +32,27 @@ def build_embedding_provider(settings: Settings) -> EmbeddingProvider:
     )
 
 
+class FallbackTranscriptionProvider:
+    """Primary STT adapter with runtime fallback to secondary provider on upstream failure."""
+
+    def __init__(
+        self,
+        *,
+        primary: TranscriptionProvider,
+        fallback: TranscriptionProvider,
+    ) -> None:
+        self._primary = primary
+        self._fallback = fallback
+
+    async def transcribe_audio(
+        self, audio_bytes: bytes, filename: str, content_type: str
+    ) -> str:
+        try:
+            return await self._primary.transcribe_audio(audio_bytes, filename, content_type)
+        except RuntimeError:
+            return await self._fallback.transcribe_audio(audio_bytes, filename, content_type)
+
+
 def build_transcription_provider(settings: Settings) -> TranscriptionProvider:
     mode = settings.stt_provider
     if mode == "fake":
@@ -41,20 +62,37 @@ def build_transcription_provider(settings: Settings) -> TranscriptionProvider:
             api_key=settings.deepgram_api_key,
             model=settings.deepgram_model,
             language=settings.deepgram_language,
+            keyterms=settings.deepgram_keyterms,
         )
     if mode == "gemini":
         return GeminiSTTProvider(
             api_key=settings.gemini_api_key,
             model=settings.gemini_llm_model,
         )
-    # "auto": Deepgram Nova-3 diarized primary -> Gemini multimodal fallback -> Fake if offline
-    if settings.deepgram_api_key.strip():
+    # "auto": Deepgram Nova-3 primary -> Gemini multimodal fallback -> Fake if offline
+    has_deepgram = bool(settings.deepgram_api_key.strip())
+    has_gemini = bool(settings.gemini_api_key.strip())
+    if has_deepgram and has_gemini:
+        return FallbackTranscriptionProvider(
+            primary=DeepgramSTTProvider(
+                api_key=settings.deepgram_api_key,
+                model=settings.deepgram_model,
+                language=settings.deepgram_language,
+                keyterms=settings.deepgram_keyterms,
+            ),
+            fallback=GeminiSTTProvider(
+                api_key=settings.gemini_api_key,
+                model=settings.gemini_llm_model,
+            ),
+        )
+    if has_deepgram:
         return DeepgramSTTProvider(
             api_key=settings.deepgram_api_key,
             model=settings.deepgram_model,
             language=settings.deepgram_language,
+            keyterms=settings.deepgram_keyterms,
         )
-    if settings.gemini_api_key.strip():
+    if has_gemini:
         return GeminiSTTProvider(
             api_key=settings.gemini_api_key,
             model=settings.gemini_llm_model,

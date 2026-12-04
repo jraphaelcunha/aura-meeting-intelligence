@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from google import genai
 from google.genai import types
 
+from app.adapters.gemini_llm import is_transient_error
 from app.core.security import sanitize_error_message
 
 
@@ -15,7 +16,8 @@ class GeminiEmbeddingProvider:
     def __init__(self, *, api_key: str, model: str, dim: int = 768) -> None:
         if not api_key.strip():
             raise ValueError("GEMINI_API_KEY is required when EMBEDDING_PROVIDER=gemini.")
-        self._client = genai.Client(api_key=api_key.strip())
+        self._api_key = api_key.strip()
+        self._client = genai.Client(api_key=self._api_key)
         self._model = model.strip()
         self._dim = dim
 
@@ -38,12 +40,11 @@ class GeminiEmbeddingProvider:
                 return [list(item.values) for item in response.embeddings]
             except Exception as exc:
                 last_exc = exc
-                msg = str(exc).lower()
-                if attempt < 2 and any(k in msg for k in ("429", "503", "504", "timeout")):
+                if attempt < 2 and is_transient_error(exc):
                     await asyncio.sleep(0.8 * (2**attempt))
                     continue
-                raise RuntimeError(sanitize_error_message(str(exc))) from exc
-        raise RuntimeError(sanitize_error_message(str(last_exc)))
+                raise RuntimeError(sanitize_error_message(str(exc), self._api_key)) from exc
+        raise RuntimeError(sanitize_error_message(str(last_exc), self._api_key))
 
     async def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
         if not texts:

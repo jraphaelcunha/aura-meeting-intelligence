@@ -5,6 +5,8 @@ from google.genai import types
 
 from app.core.security import sanitize_error_message
 
+_MIN_AUDIO_BYTES = 64
+
 
 class GeminiSTTProvider:
     """Fallback Voice-to-Transcript provider using Gemini multimodal audio understanding."""
@@ -12,7 +14,8 @@ class GeminiSTTProvider:
     def __init__(self, *, api_key: str, model: str = "gemini-2.5-flash") -> None:
         if not api_key.strip():
             raise ValueError("GEMINI_API_KEY is required for Gemini audio transcription.")
-        self._client = genai.Client(api_key=api_key.strip())
+        self._api_key = api_key.strip()
+        self._client = genai.Client(api_key=self._api_key)
         self._model = model
 
     async def transcribe_audio(
@@ -20,6 +23,8 @@ class GeminiSTTProvider:
     ) -> str:
         if not audio_bytes:
             raise ValueError("Audio payload is empty.")
+        if len(audio_bytes) < _MIN_AUDIO_BYTES:
+            raise ValueError("Audio payload is too short to transcribe.")
 
         mime = content_type if content_type and content_type.startswith("audio/") else "audio/wav"
         prompt = (
@@ -39,7 +44,9 @@ class GeminiSTTProvider:
                 config=types.GenerateContentConfig(temperature=0.0),
             )
         except Exception as exc:
-            raise RuntimeError(sanitize_error_message(f"Gemini STT failed: {exc}")) from exc
+            raise RuntimeError(
+                sanitize_error_message(f"Gemini STT failed: {exc}", self._api_key)
+            ) from exc
 
         text = (getattr(response, "text", None) or "").strip()
         if not text:
