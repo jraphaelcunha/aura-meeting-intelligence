@@ -111,7 +111,8 @@ def build_grounded_prompts(
         "4. If the answer is not discussed in the provided excerpts, reply clearly: "
         "'Not discussed in the provided meeting transcripts.'\n"
         "5. Cite every factual claim inline using the exact format "
-        "[M# @ MM:SS | Speaker], e.g. [M1 @ 04:55 | Priya Nair].\n"
+        "[M# @ MM:SS | Speaker], e.g. [M1 @ 04:55 | Priya Nair]. Put each citation in its own "
+        "brackets (never combine multiple citations with `;` inside one bracket).\n"
         "6. FORMAT FOR CLARITY & SPEED: Start with a crisp 1-2 sentence direct answer. "
         "Then organize supporting details using short `###` headings (when helpful) and concise "
         "bullet points with **bold** for owners, dates, and ratified vs. rejected decisions. "
@@ -256,7 +257,8 @@ def verify_citations(
         return match.group(0)
 
     cleaned = _CITATION_RE.sub(_replace, answer)
-    cleaned = re.sub(r"\s{2,}", " ", cleaned).replace(" .", ".").strip()
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).replace(" .", ".").strip()
     return cleaned, verified, stripped_count
 
 
