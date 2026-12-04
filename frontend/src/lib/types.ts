@@ -188,6 +188,7 @@ export interface UiChatMessage {
   unverifiedCitationsStripped?: number;
   trace?: ExecutionTrace;
   error?: string;
+  scopeKey?: string;
   createdAt: string;
 }
 

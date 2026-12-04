@@ -154,8 +154,11 @@ def build_grounded_prompts(
 def build_initial_citations(
     chunks: Sequence[RetrievedChunk],
     utterances_by_meeting: dict[str, list[Utterance]],
+    *,
+    speaker: str | None = None,
 ) -> list[Citation]:
     """Create candidate clickable citations from retrieved chunks."""
+    speaker_norm = speaker.strip().lower() if speaker and speaker.strip() else None
     citations: list[Citation] = []
     seen: set[tuple[str, str]] = set()
     for chunk in chunks:
@@ -165,6 +168,7 @@ def build_initial_citations(
                 u
                 for u in utts
                 if chunk.utterance_start_idx <= u.turn_index <= chunk.utterance_end_idx
+                and (speaker_norm is None or u.speaker.strip().lower() == speaker_norm)
             ),
             None,
         )
@@ -195,8 +199,11 @@ def verify_citations(
     answer: str,
     retrieved_chunks: Sequence[RetrievedChunk],
     utterances_by_meeting: dict[str, list[Utterance]],
+    *,
+    speaker: str | None = None,
 ) -> tuple[str, list[Citation], int]:
     """Confirm every cited [M# @ MM:SS | Speaker] maps to retrieved context; strip invalid ones."""
+    speaker_norm = speaker.strip().lower() if speaker and speaker.strip() else None
     allowed_ranges: dict[str, list[tuple[str, int, int]]] = {}
     for chunk in retrieved_chunks:
         allowed_ranges.setdefault(chunk.short_code, []).append(
@@ -225,15 +232,24 @@ def verify_citations(
             stripped_count += 1
             return ""
 
+        if speaker_norm is not None and speaker.lower() != speaker_norm:
+            stripped_count += 1
+            return ""
+
         utts = utterances_by_meeting.get(matched_meeting_id, [])
-        closest_utt = min(utts, key=lambda u: abs(u.start_sec - sec), default=None)
+        candidate_utts = (
+            [u for u in utts if u.speaker.strip().lower() == speaker_norm]
+            if speaker_norm is not None
+            else utts
+        )
+        closest_utt = min(candidate_utts, key=lambda u: abs(u.start_sec - sec), default=None)
         if closest_utt is None or abs(closest_utt.start_sec - sec) > 45:
             stripped_count += 1
             return ""
 
         # Verify speaker appears in meeting/nearby utterance
         nearby_speakers = {
-            u.speaker.lower() for u in utts if abs(u.start_sec - sec) <= 45
+            u.speaker.lower() for u in candidate_utts if abs(u.start_sec - sec) <= 45
         }
         if speaker.lower() not in nearby_speakers and not any(
             speaker.lower() in ns or ns in speaker.lower() for ns in nearby_speakers

@@ -1,4 +1,5 @@
 """Two-layer evaluation CLI (Layer 1 deterministic $0 CI mode + Layer 2 live Gemini E2E)."""
+# ruff: noqa: E402
 
 from __future__ import annotations
 
