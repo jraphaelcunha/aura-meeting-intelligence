@@ -70,7 +70,7 @@ def test_settings_defaults_and_env_overrides(monkeypatch: pytest.MonkeyPatch) ->
     assert settings.llm_provider == "fake"
     assert settings.stt_provider == "deepgram"
     assert settings.rrf_k == 45
-    assert settings.gemini_llm_model == "gemini-2.5-flash"
+    assert settings.gemini_llm_model == "gemini-3.5-flash"
     assert settings.rag_min_cosine_score == 0.35
 
 

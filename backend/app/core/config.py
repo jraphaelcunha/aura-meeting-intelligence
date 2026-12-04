@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     llm_provider: Literal["gemini", "fake"] = "gemini"
     gemini_api_key: str = ""
     gemini_llm_model: str = "gemini-3.5-flash"
+    gemini_vertexai: Literal["auto", "true", "false"] = "auto"
 
     embedding_provider: Literal["gemini", "fake"] = "gemini"
     gemini_embedding_model: str = "gemini-embedding-001"

@@ -56,6 +56,12 @@ class DeepgramSTTProvider:
         self._model = model
         self._language = language
         self._keyterms = parse_deepgram_keyterms(keyterms)
+        self._client: httpx.AsyncClient | None = None
+
+    def _get_client(self) -> httpx.AsyncClient:
+        if self._client is None or self._client.is_closed:
+            self._client = httpx.AsyncClient(timeout=90.0)
+        return self._client
 
     async def transcribe_audio(
         self, audio_bytes: bytes, filename: str, content_type: str
@@ -82,26 +88,26 @@ class DeepgramSTTProvider:
         }
         payload: dict | None = None
         last_exc: Exception | None = None
-        async with httpx.AsyncClient(timeout=90.0) as client:
-            for attempt in range(3):
-                try:
-                    resp = await client.post(
-                        "https://api.deepgram.com/v1/listen",
-                        params=params,
-                        headers=headers,
-                        content=audio_bytes,
-                    )
-                    resp.raise_for_status()
-                    payload = resp.json()
-                    break
-                except Exception as exc:
-                    last_exc = exc
-                    if attempt < 2 and _is_transient_http_error(exc):
-                        await asyncio.sleep(0.8 * (2**attempt))
-                        continue
-                    raise RuntimeError(
-                        sanitize_error_message(f"Deepgram STT failed: {exc}", self._api_key)
-                    ) from exc
+        client = self._get_client()
+        for attempt in range(3):
+            try:
+                resp = await client.post(
+                    "https://api.deepgram.com/v1/listen",
+                    params=params,
+                    headers=headers,
+                    content=audio_bytes,
+                )
+                resp.raise_for_status()
+                payload = resp.json()
+                break
+            except Exception as exc:
+                last_exc = exc
+                if attempt < 2 and _is_transient_http_error(exc):
+                    await asyncio.sleep(0.8 * (2**attempt))
+                    continue
+                raise RuntimeError(
+                    sanitize_error_message(f"Deepgram STT failed: {exc}", self._api_key)
+                ) from exc
 
         if payload is None:
             raise RuntimeError(

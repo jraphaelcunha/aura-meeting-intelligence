@@ -1,7 +1,7 @@
 # PROJECT_STATE.md — Aura Meeting Intelligence
 
 > **Mission:** Build a clean, production-grade Fullstack AI **Meeting Intelligence System** (Option 3) with speaker-labeled timestamped transcript RAG, ingest-time structured decision/action-item extraction, Voice-to-Transcript bonus, inline execution trace observability, and a 2-layer eval harness.  
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-04
 
 ---
 
@@ -13,7 +13,7 @@
 | **Phase 1** | Infra, DB Schema, Hybrid RAG & Provider Adapters (`docker-compose.yml`, `backend/Dockerfile`, `backend/pyproject.toml`, Alembic dual-dialect migrations, `core/*`, `db/*`, `rag/*`, `adapters/*`) | `DONE` | `ruff check backend evals` exit 0; Alembic SQLite round-trip + PG `--sql` DDL verified |
 | **Phase 2** | Domain, Services & FastAPI SSE (`domain/*`, `services/*`, `api/*`, `main.py`, `data/demo_transcripts/*` `ONCO-204` corpus) | `DONE` | `pytest tests -m "not live_pg and not live_eval" -v`: **31 passed** (`Fake*` + SQLite) |
 | **Phase 3** | Next.js 15 3-Panel FDE Workbench UI (`frontend/**` — Sidebar, Upload/Mic modal, Streaming Chat + Citation pills + Execution Trace drawer, Synchronized Inspector + MD/JSON export) | `DONE` | `npx tsc --noEmit` & `npm run build` exit code 0 (`Next.js 15.5.29`) |
-| **Phase 4** | Offline QA, 8-Case Eval Harness, CI & Live/Authorial Wrap-Up (`backend/tests/*`, `evals/*`, `.github/workflows/ci.yml`) | `IN PROGRESS` | Offline CI gates **DONE** (`evals.runner --strict`: **8/8 PASS**, `Recall@5: 1.0`, `MRR: 0.8929`, `Leakage: 0.0%`, `Abstention: 1.0`, `Citation Validity: 1.0`). Remaining: live Docker `pgvector` run (`docker` CLI not present in current shell), `evals.runner --live` with real API keys, UI screenshots, and authorial `README.md`. |
+| **Phase 4** | Offline & Live QA, 8-Case Eval Harness, Vertex AI Express Mode, Latency Optimization & Didactic UI (`backend/tests/*`, `evals/*`, `.github/workflows/ci.yml`, `frontend/src/components/*`) | `DONE` | All CI + Live gates **PASS**: `ruff check backend evals` (0 errors); `pytest -m "not live_pg and not live_eval"`: **53 passed**; `pytest -m "live_eval"` (Deepgram Nova-3 live): **1 passed**; `evals.runner --live --strict` (Vertex AI `gemini-3.5-flash` + `ThinkingLevel.MINIMAL`): **8/8 PASS** (`Recall@5: 1.0`, `MRR: 0.8929`, `Leakage: 0.0%`, `Abstention: 1.0`, `Citation Validity: 1.0`, avg **`2.99 s`** — 8.4× faster); `frontend` `tsc --noEmit` & `npm run build` exit 0. Remaining optional checks on Docker host: `docker compose up --build` + `live_pg`. |
 
 ---
 

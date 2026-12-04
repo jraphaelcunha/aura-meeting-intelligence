@@ -37,14 +37,18 @@ def _load_utterances_and_artifacts(
     db: Session, meeting_ids: Sequence[str], *, load_all_artifacts: bool
 ) -> tuple[dict[str, list[Utterance]], str]:
     """Load utterance maps for neighbor expansion + optional structured artifact summary."""
+    options = [selectinload(MeetingORM.utterances)]
+    if load_all_artifacts:
+        options.extend(
+            [
+                selectinload(MeetingORM.decisions),
+                selectinload(MeetingORM.action_items),
+                selectinload(MeetingORM.open_risks),
+            ]
+        )
     stmt = (
         select(MeetingORM)
-        .options(
-            selectinload(MeetingORM.utterances),
-            selectinload(MeetingORM.decisions),
-            selectinload(MeetingORM.action_items),
-            selectinload(MeetingORM.open_risks),
-        )
+        .options(*options)
         .order_by(MeetingORM.meeting_date.asc())
     )
     if not load_all_artifacts and meeting_ids:

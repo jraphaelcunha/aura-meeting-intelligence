@@ -3,21 +3,28 @@
 import asyncio
 from collections.abc import Sequence
 
-from google import genai
 from google.genai import types
 
 from app.adapters.gemini_llm import is_transient_error
+from app.adapters.genai_client import VertexAIMode, build_genai_client
 from app.core.security import sanitize_error_message
 
 
 class GeminiEmbeddingProvider:
     """Google GenAI embedding wrapper producing fixed-dimension normalized vectors."""
 
-    def __init__(self, *, api_key: str, model: str, dim: int = 768) -> None:
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        model: str,
+        dim: int = 768,
+        vertexai_mode: VertexAIMode = "auto",
+    ) -> None:
         if not api_key.strip():
             raise ValueError("GEMINI_API_KEY is required when EMBEDDING_PROVIDER=gemini.")
         self._api_key = api_key.strip()
-        self._client = genai.Client(api_key=self._api_key)
+        self._client = build_genai_client(self._api_key, vertexai_mode=vertexai_mode)
         self._model = model.strip()
         self._dim = dim
 

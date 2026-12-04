@@ -1,5 +1,6 @@
 """Transcript & voice ingestion: parse, PII scan, dedupe, chunk, embed, extract."""
 
+import asyncio
 import re
 import time
 from datetime import UTC, datetime
@@ -87,12 +88,14 @@ async def ingest_text_transcript(
         meeting_title=resolved_title,
         meeting_date=resolved_date,
     )
-    embeddings = await embedder.embed_texts([c.embedded_text for c in chunks])
-    artifacts = await extract_meeting_artifacts(
-        llm=llm,
-        title=resolved_title,
-        meeting_date=resolved_date,
-        parsed=parsed,
+    embeddings, artifacts = await asyncio.gather(
+        embedder.embed_texts([c.embedded_text for c in chunks]),
+        extract_meeting_artifacts(
+            llm=llm,
+            title=resolved_title,
+            meeting_date=resolved_date,
+            parsed=parsed,
+        ),
     )
 
     saved = active_indexer.persist_meeting(

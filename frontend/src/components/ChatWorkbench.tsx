@@ -235,14 +235,44 @@ function FormattedAnswer({
       return;
     }
 
-    if (trimmed.startsWith("### ")) {
+    if (trimmed.startsWith("## ") || trimmed.startsWith("### ")) {
+      const headingText = trimmed.startsWith("### ")
+        ? trimmed.slice(4)
+        : trimmed.slice(3);
       blocks.push(
-        <h4
+        <div
           key={`h-${lineIdx}`}
-          className="text-xs font-bold uppercase tracking-wide text-slate-700 mt-2 mb-1"
+          className="flex items-center gap-2 pt-2.5 pb-1 border-b border-slate-200/70"
         >
-          {trimmed.slice(4)}
-        </h4>
+          <span className="w-1 h-3.5 rounded-full bg-teal-500 shrink-0" />
+          <h4 className="text-[12px] font-bold tracking-tight text-slate-900">
+            {renderInlineFormatting(
+              headingText,
+              citations,
+              meetings,
+              onCitationClick,
+              `h-${lineIdx}`
+            )}
+          </h4>
+        </div>
+      );
+      return;
+    }
+
+    if (trimmed.startsWith("> ")) {
+      blocks.push(
+        <blockquote
+          key={`q-${lineIdx}`}
+          className="my-1.5 pl-3 py-1 border-l-2 border-teal-400 bg-teal-50/40 rounded-r-md text-[12.5px] italic text-slate-700 leading-relaxed"
+        >
+          {renderInlineFormatting(
+            trimmed.slice(2),
+            citations,
+            meetings,
+            onCitationClick,
+            `q-${lineIdx}`
+          )}
+        </blockquote>
       );
       return;
     }
@@ -260,7 +290,7 @@ function FormattedAnswer({
     );
   });
 
-  return <div className="text-[13px] text-slate-800 space-y-0.5">{blocks}</div>;
+  return <div className="text-[13px] text-slate-800 space-y-1.5">{blocks}</div>;
 }
 
 export function ChatWorkbench({
@@ -461,17 +491,24 @@ export function ChatWorkbench({
 
                   {/* Verified Citations Footer */}
                   {citations.length > 0 && !msg.isStreaming && (
-                    <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
-                        Verified Sources:
-                      </span>
-                      {citations.map((cit, i) => (
-                        <CitationPill
-                          key={`${cit.meeting_id}-${cit.turn_index}-${i}`}
-                          citation={cit}
-                          onClick={onCitationClick}
-                        />
-                      ))}
+                    <div className="pt-2.5 border-t border-slate-200/70 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                          Verified Sources ({citations.length})
+                        </span>
+                        <span className="text-[10px] text-slate-400">
+                          Click a citation to inspect the exact turn
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {citations.map((cit, i) => (
+                          <CitationPill
+                            key={`${cit.meeting_id}-${cit.turn_index}-${i}`}
+                            citation={cit}
+                            onClick={onCitationClick}
+                          />
+                        ))}
+                      </div>
                     </div>
                   )}
 

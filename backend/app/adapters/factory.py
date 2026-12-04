@@ -19,6 +19,7 @@ def build_llm_provider(settings: Settings) -> LLMProvider:
     return GeminiLLMProvider(
         api_key=settings.gemini_api_key,
         model=settings.gemini_llm_model,
+        vertexai_mode=settings.gemini_vertexai,
     )
 
 
@@ -29,6 +30,7 @@ def build_embedding_provider(settings: Settings) -> EmbeddingProvider:
         api_key=settings.gemini_api_key,
         model=settings.gemini_embedding_model,
         dim=settings.embedding_dim,
+        vertexai_mode=settings.gemini_vertexai,
     )
 
 
@@ -68,6 +70,7 @@ def build_transcription_provider(settings: Settings) -> TranscriptionProvider:
         return GeminiSTTProvider(
             api_key=settings.gemini_api_key,
             model=settings.gemini_llm_model,
+            vertexai_mode=settings.gemini_vertexai,
         )
     # "auto": Deepgram Nova-3 primary -> Gemini multimodal fallback -> Fake if offline
     has_deepgram = bool(settings.deepgram_api_key.strip())
@@ -83,6 +86,7 @@ def build_transcription_provider(settings: Settings) -> TranscriptionProvider:
             fallback=GeminiSTTProvider(
                 api_key=settings.gemini_api_key,
                 model=settings.gemini_llm_model,
+                vertexai_mode=settings.gemini_vertexai,
             ),
         )
     if has_deepgram:
@@ -96,5 +100,6 @@ def build_transcription_provider(settings: Settings) -> TranscriptionProvider:
         return GeminiSTTProvider(
             api_key=settings.gemini_api_key,
             model=settings.gemini_llm_model,
+            vertexai_mode=settings.gemini_vertexai,
         )
     return FakeTranscriptionProvider()

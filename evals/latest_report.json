@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-03T18:24:59.379908+00:00",
-  "mode": "deterministic",
-  "model": "FakeLLMProvider",
+  "timestamp": "2026-12-04T05:18:01.230794+00:00",
+  "mode": "live",
+  "model": "gemini-3.5-flash",
   "cases_passed": 8,
   "cases_total": 8,
   "recall_at_5": 1.0,
@@ -9,7 +9,7 @@
   "cross_meeting_leakage_pct": 0.0,
   "abstention_accuracy": 1.0,
   "citation_validity_rate": 1.0,
-  "avg_latency_ms": 15.74,
+  "avg_latency_ms": 2989.89,
   "results": [
     {
       "id": "E1",
@@ -25,8 +25,8 @@
       "refusal_triggered": false,
       "terms_ok": true,
       "forbidden_ok": true,
-      "verified_citations": 4,
-      "total_ms": 15.16
+      "verified_citations": 5,
+      "total_ms": 2735.0
     },
     {
       "id": "E2",
@@ -42,8 +42,8 @@
       "refusal_triggered": false,
       "terms_ok": true,
       "forbidden_ok": true,
-      "verified_citations": 4,
-      "total_ms": 11.2
+      "verified_citations": 3,
+      "total_ms": 2517.08
     },
     {
       "id": "E3",
@@ -60,7 +60,7 @@
       "terms_ok": true,
       "forbidden_ok": true,
       "verified_citations": 4,
-      "total_ms": 11.93
+      "total_ms": 3440.32
     },
     {
       "id": "E4",
@@ -68,7 +68,7 @@
       "passed": true,
       "retrieved_codes": [
         "M1",
-        "M1",
+        "M2",
         "M2",
         "M3",
         "M3"
@@ -76,8 +76,8 @@
       "refusal_triggered": false,
       "terms_ok": true,
       "forbidden_ok": true,
-      "verified_citations": 5,
-      "total_ms": 25.0
+      "verified_citations": 4,
+      "total_ms": 3694.16
     },
     {
       "id": "E5",
@@ -93,8 +93,8 @@
       "refusal_triggered": false,
       "terms_ok": true,
       "forbidden_ok": true,
-      "verified_citations": 3,
-      "total_ms": 20.4
+      "verified_citations": 11,
+      "total_ms": 4728.97
     },
     {
       "id": "E6",
@@ -103,15 +103,15 @@
       "retrieved_codes": [
         "M1",
         "M1",
-        "M2",
+        "M1",
         "M2",
         "M3"
       ],
       "refusal_triggered": false,
       "terms_ok": true,
       "forbidden_ok": true,
-      "verified_citations": 6,
-      "total_ms": 22.06
+      "verified_citations": 3,
+      "total_ms": 2758.6
     },
     {
       "id": "E7",
@@ -128,7 +128,7 @@
       "terms_ok": true,
       "forbidden_ok": true,
       "verified_citations": 0,
-      "total_ms": 9.83
+      "total_ms": 1717.08
     },
     {
       "id": "E8",
@@ -143,8 +143,8 @@
       "refusal_triggered": false,
       "terms_ok": true,
       "forbidden_ok": true,
-      "verified_citations": 4,
-      "total_ms": 10.35
+      "verified_citations": 2,
+      "total_ms": 2327.9
     }
   ]
 }

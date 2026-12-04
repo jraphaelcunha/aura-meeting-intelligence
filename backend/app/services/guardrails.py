@@ -27,6 +27,14 @@ _AGGREGATION_CUES = (
     "all risks",
     "assigned to",
     "summarize all",
+    "todos os action",
+    "todas as decisões",
+    "todas as decisoes",
+    "pendências",
+    "pendencias",
+    "riscos abertos",
+    "responsável",
+    "responsavel",
 )
 
 _CROSS_MEETING_CUES = (
@@ -41,6 +49,11 @@ _CROSS_MEETING_CUES = (
     "from march",
     "between march",
     "both meetings",
+    "como mudou",
+    "entre as reuniões",
+    "entre as reunioes",
+    "evolução",
+    "evolucao",
 )
 
 
@@ -98,7 +111,11 @@ def build_grounded_prompts(
         "4. If the answer is not discussed in the provided excerpts, reply clearly: "
         "'Not discussed in the provided meeting transcripts.'\n"
         "5. Cite every factual claim inline using the exact format "
-        "[M# @ MM:SS | Speaker], e.g. [M1 @ 04:55 | Priya Nair]."
+        "[M# @ MM:SS | Speaker], e.g. [M1 @ 04:55 | Priya Nair].\n"
+        "6. FORMAT FOR CLARITY & SPEED: Start with a crisp 1-2 sentence direct answer. "
+        "Then organize supporting details using short `###` headings (when helpful) and concise "
+        "bullet points with **bold** for owners, dates, and ratified vs. rejected decisions. "
+        "Match the user's language (English or Portuguese) and keep phrasing tight and concise."
     )
 
     excerpt_blocks: list[str] = []

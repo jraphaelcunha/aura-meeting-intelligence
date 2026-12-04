@@ -6,10 +6,10 @@ import json
 from collections.abc import AsyncIterator
 from typing import Any, TypeVar
 
-from google import genai
 from google.genai import types
 from pydantic import BaseModel
 
+from app.adapters.genai_client import VertexAIMode, build_genai_client
 from app.core.security import sanitize_error_message
 from app.domain.models import LLMUsage
 
@@ -72,14 +72,26 @@ async def _close_stream_quietly(stream_obj: Any) -> None:
             pass
 
 
+def _thinking_config_for_model(model: str) -> types.ThinkingConfig | None:
+    """Minimize hidden thinking tokens on Flash models to keep RAG/extraction latency low."""
+    low = model.lower()
+    if "2.5" in low:
+        return types.ThinkingConfig(thinking_budget=0)
+    if "3." in low or "gemini-3" in low:
+        return types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL)
+    return None
+
+
 class GeminiLLMProvider:
     """Google GenAI SDK wrapper using standard env-configured model IDs."""
 
-    def __init__(self, *, api_key: str, model: str) -> None:
+    def __init__(
+        self, *, api_key: str, model: str, vertexai_mode: VertexAIMode = "auto"
+    ) -> None:
         if not api_key.strip():
             raise ValueError("GEMINI_API_KEY is required when LLM_PROVIDER=gemini.")
         self._api_key = api_key.strip()
-        self._client = genai.Client(api_key=self._api_key)
+        self._client = build_genai_client(self._api_key, vertexai_mode=vertexai_mode)
         self._model = model.strip()
         self._last_usage = LLMUsage()
 
@@ -100,6 +112,8 @@ class GeminiLLMProvider:
                     config=types.GenerateContentConfig(
                         system_instruction=system_prompt,
                         temperature=0.1,
+                        max_output_tokens=1024,
+                        thinking_config=_thinking_config_for_model(self._model),
                     ),
                 )
                 async for chunk in stream:
@@ -146,8 +160,10 @@ class GeminiLLMProvider:
                     config=types.GenerateContentConfig(
                         system_instruction=system_prompt,
                         temperature=0.0,
+                        max_output_tokens=2048,
                         response_mime_type="application/json",
                         response_schema=schema,
+                        thinking_config=_thinking_config_for_model(self._model),
                     ),
                 )
                 usage = getattr(response, "usage_metadata", None)

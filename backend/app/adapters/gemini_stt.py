@@ -1,8 +1,8 @@
 """Gemini Multimodal Audio STT fallback adapter."""
 
-from google import genai
 from google.genai import types
 
+from app.adapters.genai_client import VertexAIMode, build_genai_client
 from app.core.security import sanitize_error_message
 
 _MIN_AUDIO_BYTES = 64
@@ -11,11 +11,17 @@ _MIN_AUDIO_BYTES = 64
 class GeminiSTTProvider:
     """Fallback Voice-to-Transcript provider using Gemini multimodal audio understanding."""
 
-    def __init__(self, *, api_key: str, model: str = "gemini-2.5-flash") -> None:
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        model: str = "gemini-3.5-flash",
+        vertexai_mode: VertexAIMode = "auto",
+    ) -> None:
         if not api_key.strip():
             raise ValueError("GEMINI_API_KEY is required for Gemini audio transcription.")
         self._api_key = api_key.strip()
-        self._client = genai.Client(api_key=self._api_key)
+        self._client = build_genai_client(self._api_key, vertexai_mode=vertexai_mode)
         self._model = model
 
     async def transcribe_audio(
