@@ -13,6 +13,9 @@ _BRACKET_RE = re.compile(
 _DASH_RE = re.compile(
     rf"^(?P<ts>{_TS_CORE})\s*[-–—]\s*(?P<speaker>[^:\n]{{1,80}}?)\s*:\s*(?P<text>.+)$"
 )
+_DASH_HEADER_RE = re.compile(
+    rf"^(?P<ts>{_TS_CORE})\s*[-–—]\s*(?P<speaker>[^:\n]{{1,80}})$"
+)
 _PAREN_RE = re.compile(
     rf"^(?P<speaker>[^(\n]{{1,80}}?)\s*\((?P<ts>{_TS_CORE})\)\s*:\s*(?P<text>.+)$"
 )
@@ -182,6 +185,7 @@ def parse_transcript(raw_text: str, filename: str | None = None) -> ParsedTransc
         unmatched_non_meta = 0
         total_non_empty = 0
         formats_seen: set[str] = set()
+        pending_header: tuple[str, int] | None = None
 
         for raw_line in lines:
             stripped = raw_line.strip()
@@ -191,9 +195,22 @@ def parse_transcript(raw_text: str, filename: str | None = None) -> ParsedTransc
 
             matched = _match_line_turn(stripped)
             if matched is not None:
+                pending_header = None
                 speaker, start_sec, text, fmt_name = matched
                 formats_seen.add(fmt_name)
                 parsed_rows.append({"speaker": speaker, "start_sec": start_sec, "text": text})
+            elif (header_match := _DASH_HEADER_RE.match(stripped)) is not None:
+                speaker = header_match.group("speaker").strip()
+                if speaker:
+                    pending_header = (
+                        speaker,
+                        parse_timestamp_to_seconds(header_match.group("ts")),
+                    )
+            elif pending_header is not None:
+                speaker, start_sec = pending_header
+                pending_header = None
+                formats_seen.add("dash_header")
+                parsed_rows.append({"speaker": speaker, "start_sec": start_sec, "text": stripped})
             elif parsed_rows:
                 # Continuation line belonging to the active utterance
                 parsed_rows[-1]["text"] = f"{parsed_rows[-1]['text']} {stripped}"
