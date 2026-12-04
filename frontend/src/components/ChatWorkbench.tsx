@@ -305,9 +305,9 @@ export function ChatWorkbench({
   };
 
   return (
-    <section className="flex-1 min-w-0 h-full flex flex-col bg-slate-50/40">
+    <section className="flex-1 min-w-0 h-full flex flex-col glass-panel lg:rounded-2xl overflow-hidden">
       {/* Scope Header */}
-      <header className="px-4 py-3 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <header className="px-4 py-3 border-b border-slate-200/70 bg-white/45 backdrop-blur-md flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 flex-wrap min-w-0">
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
             Active Scope
@@ -362,8 +362,8 @@ export function ChatWorkbench({
       >
         {messages.length === 0 ? (
           <div className="max-w-2xl mx-auto mt-6 sm:mt-12 space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-medium">
+            <div className="rounded-2xl glass-card p-6 space-y-3">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-50/80 border border-teal-200/80 text-teal-800 text-xs font-medium">
                 <Sparkles className="w-3.5 h-3.5 text-teal-600" />
                 Grounded Citation-Verified Q&A
               </div>
@@ -390,7 +390,7 @@ export function ChatWorkbench({
                     type="button"
                     disabled={isStreaming}
                     onClick={() => onSendQuery(prompt)}
-                    className="text-left rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-medium text-slate-800 hover:border-teal-400 hover:bg-teal-50/40 hover:text-teal-950 shadow-sm transition-all"
+                    className="text-left rounded-xl glass-card px-3.5 py-3 text-xs font-medium text-slate-800 hover:border-teal-400/80 hover:bg-teal-50/60 hover:text-teal-950 hover:-translate-y-0.5 transition-all"
                   >
                     {prompt}
                   </button>
@@ -419,7 +419,7 @@ export function ChatWorkbench({
               return (
                 <div
                   key={msg.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-3"
+                  className="rounded-2xl glass-card p-4 sm:p-5 space-y-3"
                 >
                   {/* Top Bar */}
                   <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -491,7 +491,7 @@ export function ChatWorkbench({
       </div>
 
       {/* Starter Chip Strip + Composer */}
-      <div className="border-t border-slate-200 bg-white px-4 py-3 shrink-0 space-y-2.5">
+      <div className="border-t border-slate-200/70 bg-white/55 backdrop-blur-md px-4 py-3 shrink-0 space-y-2.5">
         {messages.length > 0 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 clinical-scroll">
             {STARTER_QUERIES.map((prompt) => (
@@ -516,8 +516,8 @@ export function ChatWorkbench({
             onKeyDown={handleKeyDown}
             placeholder={
               scopedMeeting
-                ? `Ask about ${scopedMeeting.short_code} (${scopedMeeting.title})...`
-                : "Ask across all meetings about decisions, timelines, action items, or risks..."
+                ? `Ask about ${scopedMeeting.short_code}...`
+                : "Ask about decisions, timelines, action items, or risks..."
             }
             className="flex-1 resize-none rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-[13px] text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 max-h-32"
           />

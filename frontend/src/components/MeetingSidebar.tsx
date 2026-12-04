@@ -88,11 +88,11 @@ export function MeetingSidebar({
   };
 
   return (
-    <aside className="w-full lg:w-[280px] xl:w-[300px] shrink-0 h-full flex flex-col border-r border-slate-200 bg-white">
+    <aside className="w-full lg:w-[280px] xl:w-[300px] shrink-0 h-full flex flex-col glass-panel lg:rounded-2xl overflow-hidden">
       {/* Branding */}
-      <div className="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+      <div className="px-4 py-3.5 border-b border-slate-200/70 bg-white/40 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center shadow-md shadow-teal-600/20 shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -123,7 +123,7 @@ export function MeetingSidebar({
             className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-teal-600 text-white text-xs font-medium hover:bg-teal-700 shadow-sm transition-colors"
           >
             <Plus className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">Upload Transcript</span>
+            <span className="truncate">Upload File</span>
           </button>
           <button
             type="button"

@@ -192,7 +192,7 @@ export function InspectorPanel({
 
   if (isLoading && !meeting) {
     return (
-      <aside className="w-full lg:w-[390px] xl:w-[430px] shrink-0 h-full flex flex-col border-l border-slate-200 bg-white p-4 space-y-4 animate-pulse">
+      <aside className="w-full lg:w-[390px] xl:w-[430px] shrink-0 h-full flex flex-col glass-panel lg:rounded-2xl p-4 space-y-4 animate-pulse">
         <div className="h-5 w-2/3 rounded bg-slate-200" />
         <div className="h-4 w-1/2 rounded bg-slate-200" />
         <div className="grid grid-cols-4 gap-2">
@@ -212,7 +212,7 @@ export function InspectorPanel({
 
   if (!meeting) {
     return (
-      <aside className="w-full lg:w-[390px] xl:w-[430px] shrink-0 h-full flex flex-col items-center justify-center border-l border-slate-200 bg-white p-6 text-center">
+      <aside className="w-full lg:w-[390px] xl:w-[430px] shrink-0 h-full flex flex-col items-center justify-center glass-panel lg:rounded-2xl p-6 text-center">
         <FileText className="w-8 h-8 text-slate-300 mb-2" />
         <h3 className="text-sm font-semibold text-slate-800">
           No Meeting Selected
@@ -258,9 +258,9 @@ export function InspectorPanel({
   ];
 
   return (
-    <aside className="w-full lg:w-[390px] xl:w-[430px] shrink-0 h-full flex flex-col border-l border-slate-200 bg-white">
+    <aside className="w-full lg:w-[390px] xl:w-[430px] shrink-0 h-full flex flex-col glass-panel lg:rounded-2xl overflow-hidden">
       {/* Inspector Header */}
-      <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/60 space-y-2.5 shrink-0">
+      <div className="px-4 py-3 border-b border-slate-200/70 bg-white/45 space-y-2.5 shrink-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 mb-1">
@@ -277,7 +277,7 @@ export function InspectorPanel({
                 {formatDuration(meeting.duration_sec)}
               </span>
             </div>
-            <h2 className="text-sm font-semibold text-slate-900 leading-snug truncate">
+            <h2 className="text-sm font-semibold text-slate-900 leading-snug line-clamp-2">
               {meeting.title}
             </h2>
           </div>

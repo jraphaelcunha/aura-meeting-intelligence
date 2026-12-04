@@ -7,9 +7,38 @@
   body {
     height: 100%;
     overflow: hidden;
-    background-color: #f8fafc;
+    background-color: #eef4f8;
     color: #0f172a;
   }
+}
+
+.aura-ambient-bg {
+  background-color: #eef4f8;
+  background-image:
+    radial-gradient(at 8% 12%, rgba(20, 184, 166, 0.16) 0px, transparent 48%),
+    radial-gradient(at 88% 14%, rgba(56, 189, 248, 0.15) 0px, transparent 45%),
+    radial-gradient(at 52% 92%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+    radial-gradient(at 15% 85%, rgba(13, 148, 136, 0.08) 0px, transparent 42%);
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 10px 34px -12px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow:
+    0 6px 20px -8px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* Subtle clinical scrollbars */

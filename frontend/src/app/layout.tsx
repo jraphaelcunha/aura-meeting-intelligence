@@ -30,7 +30,7 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${jetbrainsMono.variable} h-full`}
     >
-      <body className="h-full font-sans antialiased bg-slate-50 text-slate-900 selection:bg-teal-100 selection:text-teal-900">
+      <body className="h-full font-sans antialiased aura-ambient-bg text-slate-900 selection:bg-teal-100 selection:text-teal-900">
         {children}
       </body>
     </html>
