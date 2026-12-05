@@ -237,10 +237,19 @@ export default function HomePage() {
   const handleSendQuery = async (query: string) => {
     if (isStreaming) return;
 
-    const history: ChatMessage[] = messages
-      .filter((m) => !m.error && m.content.trim().length > 0)
-      .slice(-8)
-      .map((m) => ({ role: m.role, content: m.content }));
+    const currentScopeKey = `${scopeMeetingId ?? "all"}::${scopeSpeaker ?? "all"}`;
+    const isFilteredScope = scopeMeetingId !== null || scopeSpeaker !== null;
+    const history: ChatMessage[] = isFilteredScope
+      ? []
+      : messages
+          .filter(
+            (m) =>
+              !m.error &&
+              m.content.trim().length > 0 &&
+              m.scopeKey === currentScopeKey
+          )
+          .slice(-8)
+          .map((m) => ({ role: m.role, content: m.content }));
 
     const userMsgId = `u-${Date.now()}`;
     const assistantMsgId = `a-${Date.now() + 1}`;
@@ -252,6 +261,7 @@ export default function HomePage() {
         id: userMsgId,
         role: "user",
         content: query,
+        scopeKey: currentScopeKey,
         createdAt: nowIso,
       },
       {
@@ -259,6 +269,7 @@ export default function HomePage() {
         role: "assistant",
         content: "",
         isStreaming: true,
+        scopeKey: currentScopeKey,
         createdAt: nowIso,
       },
     ]);

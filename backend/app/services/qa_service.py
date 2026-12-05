@@ -33,12 +33,36 @@ from app.services.telemetry import persist_query_trace
 logger = get_logger(__name__)
 
 
+def _verified_artifact_speaker(
+    utts: Sequence[Utterance],
+    timestamp_label: str,
+    verbatim_quote: str = "",
+) -> str | None:
+    """Return the exact transcript speaker if attribution at timestamp_label is unambiguous."""
+    ts = timestamp_label.strip()
+    if not ts:
+        return None
+    matches = [u for u in utts if u.timestamp_label.strip() == ts]
+    if len(matches) != 1:
+        return None
+    utt = matches[0]
+    quote = verbatim_quote.strip()
+    if quote and quote.lower() not in utt.text.lower():
+        return None
+    return utt.speaker
+
+
 def _load_utterances_and_artifacts(
-    db: Session, meeting_ids: Sequence[str], *, load_all_artifacts: bool
+    db: Session,
+    meeting_ids: Sequence[str],
+    *,
+    load_artifacts: bool,
+    scoped_meeting_id: str | None = None,
+    speaker_filter: str | None = None,
 ) -> tuple[dict[str, list[Utterance]], str]:
-    """Load utterance maps for neighbor expansion + optional structured artifact summary."""
+    """Load utterance maps for neighbor expansion + strictly scoped structured artifact summary."""
     options = [selectinload(MeetingORM.utterances)]
-    if load_all_artifacts:
+    if load_artifacts:
         options.extend(
             [
                 selectinload(MeetingORM.decisions),
@@ -51,12 +75,15 @@ def _load_utterances_and_artifacts(
         .options(*options)
         .order_by(MeetingORM.meeting_date.asc())
     )
-    if not load_all_artifacts and meeting_ids:
+    if scoped_meeting_id is not None:
+        stmt = stmt.where(MeetingORM.id == scoped_meeting_id)
+    elif not load_artifacts and meeting_ids:
         stmt = stmt.where(MeetingORM.id.in_(list(meeting_ids)))
 
     meetings = list(db.scalars(stmt).all())
     utterances_by_meeting: dict[str, list[Utterance]] = {}
     artifact_lines: list[str] = []
+    speaker_norm = speaker_filter.strip().lower() if speaker_filter else None
 
     for m in meetings:
         utts = [
@@ -72,47 +99,125 @@ def _load_utterances_and_artifacts(
         ]
         utterances_by_meeting[m.id] = utts
 
-        if load_all_artifacts:
+        if load_artifacts:
             for d in m.decisions:
-                owner = d.owner or m.speakers[0]
+                if speaker_norm is not None:
+                    verified_speaker = _verified_artifact_speaker(
+                        utts, d.timestamp_label, d.verbatim_quote
+                    )
+                    if (
+                        verified_speaker is None
+                        or verified_speaker.strip().lower() != speaker_norm
+                    ):
+                        continue
+                    cite_speaker = verified_speaker
+                else:
+                    cite_speaker = d.owner or (m.speakers[0] if m.speakers else "Unknown")
                 artifact_lines.append(
                     f"Decision ({d.status}): {d.decision} "
-                    f"[{m.short_code} @ {d.timestamp_label} | {owner}]"
+                    f"[{m.short_code} @ {d.timestamp_label} | {cite_speaker}]"
                 )
             for a in m.action_items:
                 due = f" (due {a.due_date})" if a.due_date else ""
+                if speaker_norm is not None:
+                    verified_speaker = _verified_artifact_speaker(
+                        utts, a.timestamp_label, a.verbatim_quote
+                    )
+                    if (
+                        verified_speaker is None
+                        or verified_speaker.strip().lower() != speaker_norm
+                    ):
+                        continue
+                    cite_speaker = verified_speaker
+                else:
+                    cite_speaker = a.owner
                 artifact_lines.append(
                     f"Action Item: {a.owner} — {a.task}{due} "
-                    f"[{m.short_code} @ {a.timestamp_label} | {a.owner}]"
+                    f"[{m.short_code} @ {a.timestamp_label} | {cite_speaker}]"
                 )
             for r in m.open_risks:
-                raiser = r.raised_by or m.speakers[0]
+                if speaker_norm is not None:
+                    verified_speaker = _verified_artifact_speaker(utts, r.timestamp_label)
+                    if (
+                        verified_speaker is None
+                        or verified_speaker.strip().lower() != speaker_norm
+                    ):
+                        continue
+                    cite_speaker = verified_speaker
+                else:
+                    cite_speaker = r.raised_by or (m.speakers[0] if m.speakers else "Unknown")
                 artifact_lines.append(
                     f"Risk ({r.severity}): {r.description} "
-                    f"[{m.short_code} @ {r.timestamp_label} | {raiser}]"
+                    f"[{m.short_code} @ {r.timestamp_label} | {cite_speaker}]"
                 )
 
     return utterances_by_meeting, "\n".join(artifact_lines)
 
 
+def _filter_chunks_for_speaker(
+    chunks: Sequence[RetrievedChunk],
+    utterances_by_meeting: dict[str, list[Utterance]],
+    speaker: str,
+) -> list[RetrievedChunk]:
+    """Restrict retrieved chunk excerpts and metadata strictly to the filtered speaker's turns."""
+    speaker_norm = speaker.strip().lower()
+    filtered: list[RetrievedChunk] = []
+    for chunk in chunks:
+        utts = utterances_by_meeting.get(chunk.meeting_id, [])
+        speaker_utts = [
+            u
+            for u in utts
+            if chunk.utterance_start_idx <= u.turn_index <= chunk.utterance_end_idx
+            and u.speaker.strip().lower() == speaker_norm
+        ]
+        if not speaker_utts:
+            continue
+        lines = [f"[{u.timestamp_label}] {u.speaker}: {u.text}" for u in speaker_utts]
+        filtered.append(
+            chunk.model_copy(
+                update={
+                    "speakers": [speaker_utts[0].speaker],
+                    "timestamp_label": speaker_utts[0].timestamp_label,
+                    "start_sec": speaker_utts[0].start_sec,
+                    "end_sec": speaker_utts[-1].end_sec,
+                    "utterance_start_idx": speaker_utts[0].turn_index,
+                    "utterance_end_idx": speaker_utts[-1].turn_index,
+                    "excerpt": "\n".join(lines),
+                }
+            )
+        )
+    return filtered
+
+
 def _expand_neighbor_context(
     chunks: Sequence[RetrievedChunk],
     utterances_by_meeting: dict[str, list[Utterance]],
+    *,
+    speaker: str | None = None,
 ) -> dict[str, str]:
-    """Expand each retrieved chunk by +-1 adjacent turn to preserve Q->A coreference."""
+    """Expand each retrieved chunk by +-1 adjacent turn unless restricted to a single speaker."""
+    speaker_norm = speaker.strip().lower() if speaker else None
     expanded: dict[str, str] = {}
     for chunk in chunks:
         utts = utterances_by_meeting.get(chunk.meeting_id, [])
         if not utts:
             expanded[chunk.chunk_id] = chunk.excerpt
             continue
-        lo = max(0, chunk.utterance_start_idx - 1)
-        hi = min(len(utts) - 1, chunk.utterance_end_idx + 1)
-        lines = [
-            f"[{u.timestamp_label}] {u.speaker}: {u.text}"
-            for u in utts
-            if lo <= u.turn_index <= hi
-        ]
+        if speaker_norm is not None:
+            lines = [
+                f"[{u.timestamp_label}] {u.speaker}: {u.text}"
+                for u in utts
+                if chunk.utterance_start_idx <= u.turn_index <= chunk.utterance_end_idx
+                and u.speaker.strip().lower() == speaker_norm
+            ]
+        else:
+            lo = max(0, chunk.utterance_start_idx - 1)
+            hi = min(len(utts) - 1, chunk.utterance_end_idx + 1)
+            lines = [
+                f"[{u.timestamp_label}] {u.speaker}: {u.text}"
+                for u in utts
+                if lo <= u.turn_index <= hi
+            ]
         expanded[chunk.chunk_id] = "\n".join(lines) if lines else chunk.excerpt
     return expanded
 
@@ -133,6 +238,9 @@ async def stream_chat_events(
 
     query_mode = classify_query_mode(request.query, request.meeting_id)
     scope_label = request.meeting_id or "all"
+    speaker_filter = (
+        request.speaker.strip() if request.speaker and request.speaker.strip() else None
+    )
 
     try:
         t_ret_start = time.perf_counter()
@@ -142,7 +250,7 @@ async def stream_chat_events(
             query=request.query,
             query_embedding=query_vec,
             meeting_id=request.meeting_id,
-            speaker=request.speaker,
+            speaker=speaker_filter,
             top_k=6,
             rrf_k=settings.rrf_k,
         )
@@ -153,6 +261,24 @@ async def stream_chat_events(
             min_cosine=settings.rag_min_cosine_score,
             min_rrf=settings.rag_min_rrf_score,
         )
+
+        utterances_by_meeting: dict[str, list[Utterance]] = {}
+        structured_context = ""
+        if relevant:
+            meeting_ids = list({c.meeting_id for c in chunks})
+            utterances_by_meeting, structured_context = _load_utterances_and_artifacts(
+                db,
+                meeting_ids,
+                load_artifacts=(query_mode == "structured_aggregation"),
+                scoped_meeting_id=request.meeting_id,
+                speaker_filter=speaker_filter,
+            )
+            if speaker_filter is not None:
+                chunks = _filter_chunks_for_speaker(
+                    chunks, utterances_by_meeting, speaker_filter
+                )
+                if not chunks:
+                    relevant = False
 
         if not relevant:
             abstention_msg = (
@@ -212,14 +338,12 @@ async def stream_chat_events(
             yield "done", done.model_dump()
             return
 
-        meeting_ids = list({c.meeting_id for c in chunks})
-        utterances_by_meeting, structured_context = _load_utterances_and_artifacts(
-            db,
-            meeting_ids,
-            load_all_artifacts=(query_mode == "structured_aggregation"),
+        neighbor_excerpts = _expand_neighbor_context(
+            chunks, utterances_by_meeting, speaker=speaker_filter
         )
-        neighbor_excerpts = _expand_neighbor_context(chunks, utterances_by_meeting)
-        candidate_citations = build_initial_citations(chunks, utterances_by_meeting)
+        candidate_citations = build_initial_citations(
+            chunks, utterances_by_meeting, speaker=speaker_filter
+        )
 
         meta = ChatMetaPayload(
             request_id=req_id,
@@ -230,12 +354,16 @@ async def stream_chat_events(
         )
         yield "meta", meta.model_dump()
 
+        # Omit client-supplied history on filtered queries until server-side provenance exists.
+        is_filtered_query = request.meeting_id is not None or speaker_filter is not None
+        effective_history = [] if is_filtered_query else request.history
+
         system_prompt, user_prompt = build_grounded_prompts(
             query=request.query,
             chunks=chunks,
             neighbor_excerpts=neighbor_excerpts,
             structured_context=structured_context,
-            history=request.history,
+            history=effective_history,
         )
 
         t_llm_start = time.perf_counter()
@@ -253,7 +381,7 @@ async def stream_chat_events(
         usage = llm.last_usage()
 
         cleaned_answer, verified_citations, stripped_count = verify_citations(
-            raw_answer, chunks, utterances_by_meeting
+            raw_answer, chunks, utterances_by_meeting, speaker=speaker_filter
         )
         refusal_triggered = (
             "not discussed in the provided meeting transcripts" in cleaned_answer.lower()
